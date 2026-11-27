@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+:root {
+  --bg-lacquer: #0b1120;
+  --surface-cedar: #141d2f;
+  --surface-navy-mid: #1e293b;
+  --surface-parchment: #f4f7fb;
+  --surface-parchment-deep: #e6edf6;
+  --ink-dark: #0f172a;
+  --ink-muted: #475569;
+  --ink-stroke: #1e293b;
+  --accent-crimson: #dc2626;
+  --accent-cobalt: #0284c7;
+  --accent-gold: #d97706;
+  --accent-jade: #16a34a;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-lacquer);
+  color: var(--surface-parchment);
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Modernized Ninja Saga Cel-Shaded Blueprint Frames */
+.shinobi-frame {
+  border: 2px solid #1e293b;
+  box-shadow: 0 4px 0 #070b14;
+}
+
+.parchment-panel {
+  background-color: #f4f7fb;
+  color: #0f172a;
+  border: 2px solid #1e293b;
+  box-shadow: 0 8px 0 rgba(7, 11, 20, 0.62);
+}
+
+.blueprint-grid-bg {
+  background-color: #f4f7fb;
+  background-image:
+    linear-gradient(to right, rgba(30, 41, 59, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Custom thin scrollbars inside modals */
+.shinobi-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.shinobi-scroll::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+.shinobi-scroll::-webkit-scrollbar-thumb {
+  background: #64748b;
+  border-radius: 4px;
+}
+.shinobi-scroll::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Combat & Idle sprite animations (compositor-only: transform & opacity) */
+@keyframes shinobiIdle {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scaleY(1.01);
+  }
+}
+
+@keyframes shinobiScarfFlutter {
+  0%, 100% {
+    transform: rotate(0deg) skewX(0deg);
+  }
+  50% {
+    transform: rotate(3.2deg) skewX(-3deg);
+  }
+}
+
+@keyframes chakraBladePulse {
+  0%, 100% {
+    opacity: 0.48;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes shinobiAttackRight {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(68px) scale(1.05); }
+  65% { transform: translateX(54px) scale(1.03); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes shinobiAttackLeft {
+  0% { transform: translateX(0) scale(1); }
+  35% { transform: translateX(-68px) scale(1.05); }
+  65% { transform: translateX(-54px) scale(1.03); }
+  100% { transform: translateX(0) scale(1); }
+}
+
+@keyframes shinobiCast {
+  0% { transform: scale(1); }
+  35% { transform: translateY(-8px) scale(1.06); }
+  70% { transform: translateY(-4px) scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shinobiHit {
+  0%, 100% { transform: translateX(0); opacity: 1; }
+  20% { transform: translateX(-10px); opacity: 0.65; }
+  45% { transform: translateX(10px); opacity: 1; }
+  70% { transform: translateX(-6px); opacity: 0.75; }
+}
+
+@keyframes shinobiDodge {
+  0%, 100% { transform: translateX(0) translateY(0); opacity: 1; }
+  40% { transform: translateX(-26px) translateY(-10px); opacity: 0.45; }
+}
+
+@keyframes floatDamage {
+  0% {
+    transform: translate(-50%, 8px) scale(0.8);
+    opacity: 0;
+  }
+  18% {
+    transform: translate(-50%, -14px) scale(1.15);
+    opacity: 1;
+  }
+  75% {
+    transform: translate(-50%, -44px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -62px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes vfxBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.95;
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes turnArrowBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.anim-idle {
+  animation: shinobiIdle 2.1s ease-in-out infinite;
+}
+.anim-scarf {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: shinobiScarfFlutter 2.4s ease-in-out infinite;
+}
+.anim-chakra-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: chakraBladePulse 1.9s ease-in-out infinite;
+}
+.anim-attack-right {
+  animation: shinobiAttackRight 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.anim-attack-left {
+  animation: shinobiAttackLeft 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.anim-cast {
+  animation: shinobiCast 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.anim-hit {
+  animation: shinobiHit 0.38s ease-out;
+}
+.anim-dodge {
+  animation: shinobiDodge 0.42s ease-out;
+}
+.anim-float-damage {
+  animation: floatDamage 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.anim-vfx-burst {
+  animation: vfxBurst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.anim-turn-arrow {
+  animation: turnArrowBounce 0.85s ease-in-out infinite;
+}
+
+/* ===== SAKUGA VFX KEYFRAMES (COMPOSITOR-ONLY) ===== */
+@keyframes sakugaShockwave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.95;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.15);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes sakugaImpactFlash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.88;
+  }
+  65% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sakugaSpeedLines {
+  0% {
+    transform: scale(1.22) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.02) rotate(3deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(0.94) rotate(7deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sakugaEnergyPulse {
+  0%, 100% {
+    transform: scale(0.97);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.82;
+  }
+}
+
+@keyframes sakugaErrorShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-4px); }
+  88% { transform: translateX(3px); }
+}
+
+@keyframes sakugaSpinSeal {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes sakugaInkSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.sakuga-shockwave {
+  animation: sakugaShockwave 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.sakuga-impact-flash {
+  animation: sakugaImpactFlash 0.14s linear forwards;
+}
+.sakuga-speed-lines {
+  animation: sakugaSpeedLines 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.sakuga-energy-pulse {
+  animation: sakugaEnergyPulse 2.4s ease-in-out infinite;
+}
+.sakuga-error-shake {
+  animation: sakugaErrorShake 0.32s ease-out;
+}
+.sakuga-spin-seal {
+  animation: sakugaSpinSeal 1.25s linear infinite;
+}
+
+/* ===== MODULAR 7-EXPRESSION ANIME RIG ANIMATIONS ===== */
+@keyframes animePupilTremor {
+  0%, 100% {
+    transform: translate(0px, 0px);
+  }
+  25% {
+    transform: translate(-0.75px, 0.55px);
+  }
+  50% {
+    transform: translate(0.75px, -0.55px);
+  }
+  75% {
+    transform: translate(-0.55px, -0.65px);
+  }
+}
+
+.anime-tremor .anime-pupil-group {
+  animation: animePupilTremor 0.09s infinite linear;
+}
+
+.anime-eyelid-slide {
+  transition: transform 0.11s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-idle,
+  .anim-scarf,
+  .anim-chakra-glow,
+  .anim-turn-arrow,
+  .sakuga-energy-pulse,
+  .sakuga-spin-seal,
+  .sakuga-impact-flash,
+  .sakuga-speed-lines,
+  .anime-tremor .anime-pupil-group {
+    animation: none !important;
+  }
+}
