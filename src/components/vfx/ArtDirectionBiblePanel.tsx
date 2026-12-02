@@ -30,8 +30,8 @@ import { VfxBurst } from '../battle/BattleVfxLayer';
 import { JutsuCutInOverlay, type JutsuCutInPayload } from '../battle/JutsuCutInOverlay';
 import { ShinobiSprite } from '../sprites/ShinobiSprite';
 import { ShinobiBustPortrait } from '../sprites/ShinobiBustPortrait';
-import { ANIME_HD_ASSETS, ELEMENT_HD_GRADE } from '../sprites/animeHdAssets';
-import { SakugaButton, useVfx } from './index';
+import { ELEMENT_HD_GRADE } from '../sprites/animeHdAssets';
+import { SakugaButton } from './index';
 
 type TopSubView = 'library' | 'bible';
 
@@ -65,7 +65,6 @@ const EvidenceLabel: React.FC<{ tag: EvidenceTag }> = ({ tag }) => {
 };
 
 export const ArtDirectionBiblePanel: React.FC = () => {
-  const { characterVisualMode, setCharacterVisualMode } = useVfx();
   const [subView, setSubView] = useState<TopSubView>('bible');
   const [activeFolderCode, setActiveFolderCode] = useState('02');
   const [activeSection, setActiveSection] = useState<number>(13);
@@ -173,33 +172,12 @@ export const ArtDirectionBiblePanel: React.FC = () => {
           </button>
         </div>
 
-        {/* Global Mode Quick Indicator */}
+        {/* Active Rendering Mode Indicator */}
         <div className="flex items-center gap-2 text-xs">
-          <span className="font-semibold text-[#475569]">Mode Aktif Game:</span>
-          <div className="flex rounded-lg border border-[#CBD5E1] bg-[#E6EDF6] p-0.5">
-            {(
-              [
-                { id: 'pixi_rig', label: 'PixiJS Anime Rig' },
-                { id: 'anime_hd', label: 'Splash Art HD' },
-              ] as const
-            ).map((mode) => (
-              <button
-                key={mode.id}
-                type="button"
-                onClick={() => {
-                  soundFx.playClick();
-                  setCharacterVisualMode(mode.id);
-                }}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-bold cursor-pointer whitespace-nowrap ${
-                  characterVisualMode === mode.id
-                    ? 'bg-[#DC2626] text-white'
-                    : 'text-[#334155] hover:text-[#0F172A]'
-                }`}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
+          <span className="font-semibold text-[#475569]">Renderer Aktif:</span>
+          <span className="rounded-md bg-[#DC2626] px-2.5 py-1 text-[11px] font-bold text-white">
+            Rig Vektor 3/4 Cel-Shaded
+          </span>
         </div>
       </div>
 
@@ -1050,44 +1028,35 @@ export const ArtDirectionBiblePanel: React.FC = () => {
                           />
                         </div>
                         <div className="mt-2 text-center text-xs font-bold text-[#FACC15]">
-                          Studio Anime HD (Full-Body 3:4)
+                          Rig Vektor 3/4 (Siaga / Rapal Jurus)
                         </div>
                       </div>
 
-                      {/* 2. Studio Anime HD Bust-Up & 16:9 Cut-In Preview */}
+                      {/* 2. Live 3/4 Vector Bust-Up Portrait Preview */}
                       <div className="flex flex-col items-center gap-3">
                         <div className="overflow-hidden rounded-xl border-2 border-[#334155]">
                           <ShinobiBustPortrait
                             appearance={testAppearance}
                             element={testElement}
                             expression={camZoomActive ? 'fokus' : 'serius'}
-                            size={136}
-                          />
-                        </div>
-                        <div className="w-full overflow-hidden rounded-lg border border-[#334155]">
-                          <img
-                            src={ANIME_HD_ASSETS[testGender].cutin}
-                            alt={`Cut-In 16:9 ${ANIME_HD_ASSETS[testGender].label}`}
-                            referrerPolicy="no-referrer"
-                            className="h-20 w-full object-cover"
+                            size={158}
                           />
                         </div>
                         <div className="text-center text-[11px] text-[#94A3B8]">
-                          Bust-Up 1:1 (7 Mood) · Cut-In 16:9
+                          Potret Bust-Up Vektor 3/4 (7 Ekspresi · Angin Aktif)
                         </div>
                       </div>
 
-                      {/* 3. Side-by-Side Dual-Rate SVG Vector Rig Fallback */}
+                      {/* 3. Side-by-Side Dual-Rate Combat Action Rig */}
                       <div className="flex flex-col items-center">
                         <ShinobiSprite
                           appearance={testAppearance}
                           element={testElement}
-                          animState={camZoomActive ? 'attack' : 'idle'}
-                          forceRig
+                          animState={camZoomActive ? 'attack' : 'run'}
                           size={220}
                         />
                         <div className="mt-2 text-center text-xs font-bold text-[#7DD3FC]">
-                          Rig Vektor 24/60fps (Fallback &amp; Custom)
+                          Rig Vektor 24/60fps (Aksi &amp; Fisika Angin)
                         </div>
                       </div>
                     </div>
@@ -1101,7 +1070,9 @@ export const ArtDirectionBiblePanel: React.FC = () => {
                     <span className="inline-flex items-center gap-1.5">
                       <Layers className="h-3.5 w-3.5 text-[#38BDF8]" />
                       5-Layer Elemental Brush VFX · <Sparkles className="h-3 w-3 text-[#FACC15]" />{' '}
-                      {ANIME_HD_ASSETS[testGender].silhouetteNote}
+                      {testGender === 'wanita'
+                        ? 'Siluet Kunoichi 3/4 Agile · Rambut Berhierarki'
+                        : 'Siluet Shinobi 3/4 Grounded · Bahu V-Taper'}
                     </span>
                   </div>
                 </div>

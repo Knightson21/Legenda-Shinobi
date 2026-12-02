@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --bg-lacquer: #0b1120;
-  --surface-cedar: #141d2f;
+  --bg-lacquer: #090d16;
+  --surface-cedar: #111827;
   --surface-navy-mid: #1e293b;
-  --surface-parchment: #f4f7fb;
-  --surface-parchment-deep: #e6edf6;
+  --surface-parchment: #f5f7fa;
+  --surface-parchment-deep: #e8eef5;
   --ink-dark: #0f172a;
   --ink-muted: #475569;
-  --ink-stroke: #1e293b;
+  --ink-stroke: #273248;
   --accent-crimson: #dc2626;
   --accent-cobalt: #0284c7;
-  --accent-gold: #d97706;
+  --accent-gold: #d99b26;
   --accent-jade: #16a34a;
+  --accent-genjutsu: #9333ea;
 }
 
 body {
@@ -31,41 +32,40 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp Modernized Ninja Saga Cel-Shaded Blueprint Frames */
+/* Classic Ninja Saga Warm Parchment, Walnut Wood & Ink Frames */
 .shinobi-frame {
-  border: 2px solid #1e293b;
-  box-shadow: 0 4px 0 #070b14;
+  border: 2px solid #1a120b;
+  box-shadow: 0 10px 28px rgba(15, 9, 4, 0.55);
 }
 
 .parchment-panel {
-  background-color: #f4f7fb;
-  color: #0f172a;
-  border: 2px solid #1e293b;
-  box-shadow: 0 8px 0 rgba(7, 11, 20, 0.62);
+  background-color: #e7cfa7;
+  color: #24160b;
+  border: 2px solid #1a120b;
+  box-shadow:
+    inset 0 0 0 2px #f6e7cb,
+    0 20px 52px rgba(12, 7, 3, 0.72);
 }
 
 .blueprint-grid-bg {
-  background-color: #f4f7fb;
-  background-image:
-    linear-gradient(to right, rgba(30, 41, 59, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 41, 59, 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background: radial-gradient(circle at 50% 35%, #f5e6c8 0%, #d4b07f 100%);
 }
 
-/* Custom thin scrollbars inside modals */
+/* Custom thin wood scrollbars inside modals */
 .shinobi-scroll::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 .shinobi-scroll::-webkit-scrollbar-track {
-  background: #e2e8f0;
+  background: #d8be94;
 }
 .shinobi-scroll::-webkit-scrollbar-thumb {
-  background: #64748b;
+  background: #7c5230;
   border-radius: 4px;
+  border: 1px solid #3a2315;
 }
 .shinobi-scroll::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #5c3a21;
 }
 
 /* Combat & Idle sprite animations (compositor-only: transform & opacity) */
@@ -311,28 +311,190 @@ body {
   animation: sakugaSpinSeal 1.25s linear infinite;
 }
 
-/* ===== MODULAR 7-EXPRESSION ANIME RIG ANIMATIONS ===== */
+/* ===== MODULAR 7-EXPRESSION & 6-HEAD SEMI-REALISTIC ANIME RIG ANIMATIONS ===== */
 @keyframes animePupilTremor {
   0%, 100% {
     transform: translate(0px, 0px);
   }
-  25% {
-    transform: translate(-0.75px, 0.55px);
+  18% {
+    transform: translate(calc(var(--pupil-jitter-x, 0.36px) * -1), calc(var(--pupil-jitter-y, 0.26px) * 0.72));
   }
-  50% {
-    transform: translate(0.75px, -0.55px);
+  36% {
+    transform: translate(calc(var(--pupil-jitter-x, 0.36px) * 0.85), calc(var(--pupil-jitter-y, 0.26px) * -0.68));
   }
-  75% {
-    transform: translate(-0.55px, -0.65px);
+  54% {
+    transform: translate(calc(var(--pupil-jitter-x, 0.36px) * -0.65), calc(var(--pupil-jitter-y, 0.26px) * -0.92));
+  }
+  72% {
+    transform: translate(calc(var(--pupil-jitter-x, 0.36px) * 1), calc(var(--pupil-jitter-y, 0.26px) * 0.54));
+  }
+  88% {
+    transform: translate(calc(var(--pupil-jitter-x, 0.36px) * -0.42), calc(var(--pupil-jitter-y, 0.26px) * 0.85));
   }
 }
 
-.anime-tremor .anime-pupil-group {
-  animation: animePupilTremor 0.09s infinite linear;
+.anime-tremor .anime-pupil-group,
+.anime-pupil-group.anime-tremor {
+  will-change: transform;
+  animation: animePupilTremor var(--pupil-tremor-duration, 0.12s) infinite ease-in-out;
+}
+
+@keyframes animePupilSaccade {
+  0%, 16% {
+    transform: translate(0px, 0px);
+  }
+  20%, 38% {
+    transform: translate(0.95px, -0.25px);
+  }
+  42%, 58% {
+    transform: translate(0.05px, 0.2px);
+  }
+  62%, 78% {
+    transform: translate(-0.85px, -0.18px);
+  }
+  82%, 94% {
+    transform: translate(0.35px, 0.32px);
+  }
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes animeEyeShineBreath {
+  0%, 100% {
+    opacity: 0.88;
+    transform: translate(0px, 0px) scale(0.97);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(0.28px, -0.22px) scale(1.06);
+  }
+  72% {
+    opacity: 0.94;
+    transform: translate(-0.14px, 0.14px) scale(1.01);
+  }
+}
+
+@keyframes animeEyeStarTwinkle {
+  0%, 100% {
+    opacity: 0.62;
+    transform: scale(0.84) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16) rotate(16deg);
+  }
+}
+
+.anime-pupil-saccade {
+  will-change: transform;
+  animation: animePupilSaccade 8.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.anime-eye-shine-dynamic {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: animeEyeShineBreath 2.6s ease-in-out infinite;
+}
+
+.anime-eye-star-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: animeEyeStarTwinkle 2.1s ease-in-out infinite;
 }
 
 .anime-eyelid-slide {
   transition: transform 0.11s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ===== FORGED METALLIC BLADE SHEEN & TIER AURA PULSE (COMPOSITOR-ONLY) ===== */
+@keyframes forgedBladeSheen {
+  0%, 100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+@keyframes bladeAuraBreath {
+  0%, 100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.anim-blade-sheen {
+  animation: forgedBladeSheen 2.4s ease-in-out infinite;
+}
+
+.anim-blade-aura-pulse {
+  animation: bladeAuraBreath 1.85s ease-in-out infinite;
+}
+
+/* ===== STUN, GENJUTSU & FREEZE STATUS ANIMATIONS (COMPOSITOR-ONLY) ===== */
+@keyframes shinobiStunWobble {
+  0%, 100% {
+    transform: translateY(3px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(5px) rotate(4.5deg);
+  }
+}
+
+@keyframes stunOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes genjutsuSealPulse {
+  0%, 100% {
+    transform: scale(0.92) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.06) rotate(18deg);
+    opacity: 0.92;
+  }
+}
+
+@keyframes freezeCrystalPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.99);
+  }
+  50% {
+    opacity: 0.94;
+    transform: scale(1.02);
+  }
+}
+
+.anim-stun-wobble {
+  transform-origin: center 82%;
+  animation: shinobiStunWobble 1.15s ease-in-out infinite;
+}
+
+.anim-stun-orbit {
+  transform-origin: center;
+  animation: stunOrbitSpin 2.1s linear infinite;
+}
+
+.anim-genjutsu-pulse {
+  transform-origin: center;
+  animation: genjutsuSealPulse 1.8s ease-in-out infinite;
+}
+
+.anim-freeze-pulse {
+  transform-origin: center;
+  animation: freezeCrystalPulse 2.0s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -340,11 +502,21 @@ body {
   .anim-scarf,
   .anim-chakra-glow,
   .anim-turn-arrow,
+  .anim-stun-wobble,
+  .anim-stun-orbit,
+  .anim-genjutsu-pulse,
+  .anim-freeze-pulse,
   .sakuga-energy-pulse,
   .sakuga-spin-seal,
   .sakuga-impact-flash,
   .sakuga-speed-lines,
-  .anime-tremor .anime-pupil-group {
+  .anime-tremor .anime-pupil-group,
+  .anime-pupil-group.anime-tremor,
+  .anime-pupil-saccade,
+  .anime-eye-shine-dynamic,
+  .anime-eye-star-twinkle,
+  .anim-blade-sheen,
+  .anim-blade-aura-pulse {
     animation: none !important;
   }
 }

@@ -1,11 +1,19 @@
 import React, { useState } from 'react';
-import { Award, CheckCircle2, ScrollText, Swords } from 'lucide-react';
+import { Award, BookOpen, CheckCircle2, Lock, ScrollText, Swords } from 'lucide-react';
 import {
   CHUNIN_EXAM_QUESTIONS,
   EXAM_BATTLES,
   JOUNIN_EXAM_QUESTIONS,
 } from '../../game/catalog';
 import { soundFx } from '../../game/sound';
+import {
+  CHUNIN_REQUIRED_LEVEL,
+  JOUNIN_REQUIRED_LEVEL,
+  getChuninStoryProgressCount,
+  getJouninStoryProgressCount,
+  hasCompletedChuninStory,
+  hasCompletedJouninStory,
+} from '../../game/storySystem';
 import type { BattleConfig, NinjaProfile } from '../../game/types';
 import { ModalShell } from '../ui/ModalShell';
 
@@ -13,6 +21,7 @@ interface ExamModalProps {
   profile: NinjaProfile;
   onUpdateProfile: (next: NinjaProfile) => void;
   onStartBattle: (config: BattleConfig, autoRepeat: boolean) => void;
+  onOpenStory?: () => void;
   onClose: () => void;
 }
 
@@ -20,6 +29,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
   profile,
   onUpdateProfile,
   onStartBattle,
+  onOpenStory,
   onClose,
 }) => {
   const [activeExam, setActiveExam] = useState<'chunin' | 'jounin'>(
@@ -35,15 +45,27 @@ export const ExamModal: React.FC<ExamModalProps> = ({
       ? profile.examProgress.chuninStage
       : profile.examProgress.jouninStage;
 
-  const requiredLv = activeExam === 'chunin' ? 10 : 20;
+  const requiredLv = activeExam === 'chunin' ? CHUNIN_REQUIRED_LEVEL : JOUNIN_REQUIRED_LEVEL;
+  const levelMet = profile.level >= requiredLv;
   const rankEligible =
     activeExam === 'chunin'
       ? profile.rank === 'Genin'
       : profile.rank === 'Chunin';
+  const storyMet =
+    activeExam === 'chunin'
+      ? hasCompletedChuninStory(profile)
+      : hasCompletedJouninStory(profile);
+  const storyCount =
+    activeExam === 'chunin'
+      ? getChuninStoryProgressCount(profile)
+      : getJouninStoryProgressCount(profile);
+
   const alreadyPassed =
     activeExam === 'chunin'
       ? profile.rank !== 'Genin'
       : profile.rank === 'Jounin' || profile.rank === 'Kage';
+
+  const canTakeExam = !alreadyPassed && levelMet && rankEligible && storyMet;
 
   const questions =
     activeExam === 'chunin' ? CHUNIN_EXAM_QUESTIONS : JOUNIN_EXAM_QUESTIONS;
@@ -80,7 +102,9 @@ export const ExamModal: React.FC<ExamModalProps> = ({
           ...profile,
           examProgress: {
             ...profile.examProgress,
-            ...(activeExam === 'chunin' ? { chuninStage: Math.max(stage, 1) } : { jouninStage: Math.max(stage, 1) }),
+            ...(activeExam === 'chunin'
+              ? { chuninStage: Math.max(stage, 1) }
+              : { jouninStage: Math.max(stage, 1) }),
           },
         });
       }
@@ -95,7 +119,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
       subtitle: spec.subtitle,
       backdrop: spec.backdrop,
       enemies: spec.enemies,
-      allowParty: stageNum === 2, // Final proctor duel is 1v1 + Pet (classic exam tension!)
+      allowParty: stageNum === 2,
       allowItems: true,
       canAutoRepeat: false,
       rewardXp: spec.rewardXp,
@@ -109,7 +133,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
   return (
     <ModalShell
       title="Ruang Ujian Kenaikan Pangkat"
-      subtitle="Taklukkan 3 babak ujian klasik (Ujian Tulis, Hutan Bertahan, dan Duel Penguji) untuk naik pangkat!"
+      subtitle="Ujian Chunin (Lv.20 + Kisah Babak I) & Ujian Jounin (Lv.40 + Kisah Babak II). Taklukkan 3 babak ujian resmi Desa Pemburu!"
       onClose={onClose}
       rightSlot={
         <span className="text-xs font-bold text-[#FDE047]">
@@ -118,7 +142,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
       }
     >
       {/* Exam Switcher */}
-      <div className="flex gap-2 border-b border-[#CBD5E1] pb-4">
+      <div className="flex flex-wrap gap-2 border-b border-[#CBD5E1] pb-4">
         <button
           type="button"
           onClick={() => {
@@ -131,7 +155,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
             activeExam === 'chunin' ? 'bg-[#DC2626] text-white' : 'bg-[#E6EDF6] text-[#0F172A]'
           }`}
         >
-          Ujian Chunin (Min Lv.10)
+          Ujian Chunin (Min Lv.{CHUNIN_REQUIRED_LEVEL} + Kisah Bab 1–3)
         </button>
         <button
           type="button"
@@ -145,7 +169,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
             activeExam === 'jounin' ? 'bg-[#141D2F] text-[#F4F7FB]' : 'bg-[#E6EDF6] text-[#0F172A]'
           }`}
         >
-          Ujian Jounin (Min Lv.20)
+          Ujian Jounin (Min Lv.{JOUNIN_REQUIRED_LEVEL} + Kisah Bab 4–6)
         </button>
       </div>
 
@@ -198,18 +222,86 @@ export const ExamModal: React.FC<ExamModalProps> = ({
               <span>
                 Kamu sudah lulus Ujian {activeExam === 'chunin' ? 'Chunin' : 'Jounin'}!
                 {activeExam === 'chunin'
-                  ? ' Akses Kuil Bakat & Garis Darah serta Misi Rank B/A sudah terbuka.'
-                  : ' Jurus Jounin & Misi Rank S sudah terbuka. Raih 500 Poin Arena untuk gelar Kage!'}
+                  ? ' Akses Kuil Bakat & Garis Darah, Misi Rank B/A, serta Kisah Babak II sudah terbuka.'
+                  : ' Jurus Jounin, Misi Rank S, dan Kisah Babak III Kandidat Kage sudah terbuka!'}
               </span>
             </div>
           )}
 
-          {!alreadyPassed && (profile.level < requiredLv || !rankEligible) && (
-            <div className="rounded-xl border border-[#D97706] bg-[#FEF9E7] p-4 text-sm font-semibold text-[#854D0E]">
-              Syarat mengikuti Ujian {activeExam === 'chunin' ? 'Chunin' : 'Jounin'}: Minimal Level{' '}
-              {requiredLv}{' '}
-              {activeExam === 'jounin' ? 'dan sudah berpangkat Chunin.' : '.'} Gunakan Balai Misi
-              atau Dojo Latihan Idle untuk menaikkan level!
+          {/* PREREQUISITES CHECKLIST (LEVEL + RANK + STORY CAMPAIGN) */}
+          {!alreadyPassed && (
+            <div className="rounded-xl border border-[#CBD5E1] bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-display text-sm font-extrabold text-[#0F172A]">
+                  Syarat Kelayakan Ujian {activeExam === 'chunin' ? 'Chunin' : 'Jounin'}
+                </h4>
+                {!storyMet && onOpenStory && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundFx.playClick();
+                      onOpenStory();
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#7E22CE] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#6B21A8] cursor-pointer"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Buka Balai Kisah Kage →
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 text-xs">
+                <div
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold ${
+                    levelMet
+                      ? 'border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]'
+                      : 'border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B]'
+                  }`}
+                >
+                  {levelMet ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
+                  ) : (
+                    <Lock className="h-4 w-4 shrink-0 text-[#DC2626]" />
+                  )}
+                  <span>
+                    Level {profile.level}/{requiredLv}
+                  </span>
+                </div>
+
+                <div
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold ${
+                    rankEligible
+                      ? 'border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]'
+                      : 'border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B]'
+                  }`}
+                >
+                  {rankEligible ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
+                  ) : (
+                    <Lock className="h-4 w-4 shrink-0 text-[#DC2626]" />
+                  )}
+                  <span>
+                    Pangkat {activeExam === 'chunin' ? 'Genin' : 'Chunin'}
+                  </span>
+                </div>
+
+                <div
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 font-semibold ${
+                    storyMet
+                      ? 'border-[#86EFAC] bg-[#F0FDF4] text-[#14532D]'
+                      : 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]'
+                  }`}
+                >
+                  {storyMet ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803D]" />
+                  ) : (
+                    <BookOpen className="h-4 w-4 shrink-0 text-[#D97706]" />
+                  )}
+                  <span>
+                    Misi Story {activeExam === 'chunin' ? 'Bab 1–3' : 'Bab 4–6'} ({storyCount.done}/{storyCount.total})
+                  </span>
+                </div>
+              </div>
             </div>
           )}
 
@@ -223,20 +315,24 @@ export const ExamModal: React.FC<ExamModalProps> = ({
                   {stage >= 1 && <CheckCircle2 className="h-4 w-4 text-[#15803D]" />}
                 </div>
                 <h3 className="mt-1 font-display text-base font-bold text-[#0F172A]">
-                  Ujian Pengetahuan Shinobi
+                  Ujian Politik, Segel & Perburuan
                 </h3>
                 <p className="mt-1 text-xs text-[#475569]">
-                  Jawab minimal 4 dari 5 soal strategi elemen dan aturan desa dengan benar.
+                  Jawab minimal 4 dari 5 soal strategi Segel Tangan, tata politik desa, dan kelemahan monster.
                 </p>
               </div>
               <button
                 type="button"
-                disabled={alreadyPassed || stage >= 1 || profile.level < requiredLv || !rankEligible}
+                disabled={alreadyPassed || stage >= 1 || !canTakeExam}
                 onClick={startQuiz}
                 className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:bg-[#94A3B8] cursor-pointer"
               >
                 <ScrollText className="h-4 w-4" />
-                {stage >= 1 || alreadyPassed ? 'Sudah Lulus' : 'Mulai Ujian Tulis'}
+                {stage >= 1 || alreadyPassed
+                  ? 'Sudah Lulus'
+                  : !canTakeExam
+                  ? 'Syarat Belum Terpenuhi'
+                  : 'Mulai Ujian Tulis'}
               </button>
             </div>
 
@@ -248,15 +344,15 @@ export const ExamModal: React.FC<ExamModalProps> = ({
                   {stage >= 2 && <CheckCircle2 className="h-4 w-4 text-[#15803D]" />}
                 </div>
                 <h3 className="mt-1 font-display text-base font-bold text-[#0F172A]">
-                  Pertarungan Bertahan
+                  Pertarungan Bertahan (Lv.{requiredLv})
                 </h3>
                 <p className="mt-1 text-xs text-[#475569]">
-                  Kalahkan duo penantang tangguh bersama rekan NPC dan Pet-mu.
+                  Kalahkan duo penantang elit Lv.{requiredLv} bersama rekan AI dan Pet-mu.
                 </p>
               </div>
               <button
                 type="button"
-                disabled={alreadyPassed || stage < 1 || stage >= 2 || !rankEligible}
+                disabled={alreadyPassed || stage < 1 || stage >= 2 || !canTakeExam}
                 onClick={() => launchStageBattle(2)}
                 className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:bg-[#94A3B8] cursor-pointer"
               >
@@ -285,7 +381,7 @@ export const ExamModal: React.FC<ExamModalProps> = ({
               </div>
               <button
                 type="button"
-                disabled={alreadyPassed || stage < 2 || !rankEligible}
+                disabled={alreadyPassed || stage < 2 || !canTakeExam}
                 onClick={() => launchStageBattle(3)}
                 className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#B91C1C] disabled:cursor-not-allowed disabled:bg-[#94A3B8] cursor-pointer"
               >

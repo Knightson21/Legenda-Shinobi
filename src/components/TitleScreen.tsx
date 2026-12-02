@@ -1,14 +1,15 @@
 import React, { useRef, useState } from 'react';
 import { Download, Plus, Sparkles, Trash2, Upload, Volume2, VolumeX } from 'lucide-react';
-import { ASSET_IMAGES, ELEMENT_INFO, EQUIPMENT_BY_ID } from '../game/catalog';
+import { ASSET_IMAGES, ELEMENT_INFO } from '../game/catalog';
 import {
   calculateIdlePreview,
   exportAllSavesJson,
   formatDurationId,
   importAllSavesJson,
-  resolvePlayerOutfitColors,
+  resolvePlayerEquipmentVisuals,
   type SaveSlotsRecord,
 } from '../game/engine';
+import { getReincarnationTitle } from '../game/reincarnationSystem';
 import { soundFx } from '../game/sound';
 import type { NinjaProfile } from '../game/types';
 import { ShinobiSprite } from './sprites/ShinobiSprite';
@@ -50,7 +51,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `legenda-shinobi-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `ninja-pemburu-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     pushToast({
@@ -95,7 +96,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         <div className="relative min-h-[640px] w-full">
           <img
             src={ASSET_IMAGES.village}
-            alt="Pemandangan Desa Daun Merah"
+            alt="Pemandangan Desa Pemburu"
             referrerPolicy="no-referrer"
             className="absolute inset-0 h-full w-full object-cover"
           />
@@ -106,7 +107,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             {/* Top Row */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="text-sm font-semibold text-[#CBD5E1]">
-                Desa Daun Merah · Penyimpanan Lokal 100% Offline
+                Desa Pemburu · Penyimpanan Lokal 100% Offline
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <SakugaButton
@@ -177,12 +178,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             {/* Center Title Hero */}
             <div className="my-8 max-w-2xl">
               <h1 className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-6xl text-balance">
-                Legenda Shinobi
+                Ninja Pemburu
               </h1>
               <p className="mt-3 text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
-                RPG pertarungan giliran modern bergaya anime cel-shaded yang berjalan 100% offline.
-                Kuasai 5 elemen jurus, rekrut rekan AI &amp; Pet, taklukkan Boss raksasa, dan
-                kumpulkan hasil latihan Idle kapan saja.
+                RPG shinobi &amp; perburuan monster 100% offline. Buru Boss raksasa dengan sistem
+                pecah bagian tubuh, tempa &amp; desain 5 slot zirah kustom, tuntaskan kisah hingga
+                menjadi Kage, lalu tempuh jalur Prestige abadi.
               </p>
             </div>
 
@@ -219,10 +220,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   );
                 }
 
-                const weapon = EQUIPMENT_BY_ID[profile.equipped.senjata];
-                const outfitColors = resolvePlayerOutfitColors(profile);
-                const back = EQUIPMENT_BY_ID[profile.equipped.punggung];
+                const gearVisuals = resolvePlayerEquipmentVisuals(profile);
                 const idlePreview = calculateIdlePreview(profile);
+                const reincCount = profile.reincarnation?.count ?? 0;
 
                 return (
                   <MotionCard
@@ -239,6 +239,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                         <h3 className="mt-0.5 font-display text-xl font-bold text-[#0F172A] truncate">
                           {profile.name}
                         </h3>
+                        {reincCount > 0 && (
+                          <div className="text-[11px] font-extrabold text-[#7E22CE]">
+                            P{reincCount} · {getReincarnationTitle(reincCount)}
+                          </div>
+                        )}
                       </div>
                       <span className="font-mono-num text-sm font-bold text-[#DC2626] shrink-0">
                         Lv.{profile.level}
@@ -248,12 +253,37 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     <div className="my-3 flex items-center gap-4">
                       <div className="blueprint-grid-bg flex h-32 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#CBD5E1]">
                         <ShinobiSprite
-                          appearance={profile.appearance}
+                          appearance={gearVisuals.appearance}
                           element={profile.primaryElement}
-                          outfitPrimary={outfitColors.primary}
-                          outfitAccent={outfitColors.accent}
-                          weaponStyle={weapon?.visualWeapon}
-                          backStyle={back?.visualBack}
+                          outfitPrimary={gearVisuals.outfitPrimary}
+                          outfitAccent={gearVisuals.outfitAccent}
+                          outfitAuraColor={gearVisuals.outfitAuraColor}
+                          headgearPrimaryColor={gearVisuals.headgearPrimaryColor}
+                          headgearAccentColor={gearVisuals.headgearAccentColor}
+                          headgearAuraColor={gearVisuals.headgearAuraColor}
+                          headgearTier={gearVisuals.headgearTier}
+                          bodyTier={gearVisuals.bodyTier}
+                          vambraceStyle={gearVisuals.vambraceStyle}
+                          vambracePrimaryColor={gearVisuals.vambracePrimaryColor}
+                          vambraceAccentColor={gearVisuals.vambraceAccentColor}
+                          vambraceAuraColor={gearVisuals.vambraceAuraColor}
+                          vambraceTier={gearVisuals.vambraceTier}
+                          greavesStyle={gearVisuals.greavesStyle}
+                          greavesPrimaryColor={gearVisuals.greavesPrimaryColor}
+                          greavesAccentColor={gearVisuals.greavesAccentColor}
+                          greavesAuraColor={gearVisuals.greavesAuraColor}
+                          greavesTier={gearVisuals.greavesTier}
+                          weaponStyle={gearVisuals.weaponStyle}
+                          weaponPrimaryColor={gearVisuals.weaponPrimaryColor}
+                          weaponAccentColor={gearVisuals.weaponAccentColor}
+                          weaponAuraColor={gearVisuals.weaponAuraColor}
+                          weaponTier={gearVisuals.weaponTier}
+                          backStyle={gearVisuals.backStyle}
+                          backPrimaryColor={gearVisuals.backPrimaryColor}
+                          backAccentColor={gearVisuals.backAccentColor}
+                          backAuraColor={gearVisuals.backAuraColor}
+                          modularVisuals={gearVisuals.modularVisuals}
+                          reincarnationCount={reincCount}
                           size={120}
                         />
                       </div>
@@ -270,9 +300,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                           <AnimatedCounter value={profile.tp} suffix=" TP" className="font-bold" />
                         </div>
                         <div className="flex justify-between">
-                          <span>Misi Selesai</span>
-                          <span className="font-mono-num font-bold">
-                            {profile.completedMissionIds.length}
+                          <span>Menara Abadi</span>
+                          <span className="font-mono-num font-bold text-[#7E22CE]">
+                            Lt.{profile.towerBestFloor ?? 0}
                           </span>
                         </div>
                         {idlePreview.cappedSeconds >= 60 && (

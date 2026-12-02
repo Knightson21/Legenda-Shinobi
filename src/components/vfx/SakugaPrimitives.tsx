@@ -8,6 +8,7 @@ export type SakugaThemeColor =
   | 'petir'
   | 'angin'
   | 'tanah'
+  | 'genjutsu'
   | 'bloodline'
   | 'emas'
   | 'tinta';
@@ -21,6 +22,7 @@ export const SAKUGA_PALETTES: Record<
   petir: { primary: '#EAB308', secondary: '#38BDF8', core: '#FFFFFF' },
   angin: { primary: '#16A34A', secondary: '#4ADE80', core: '#DCFCE7' },
   tanah: { primary: '#A16207', secondary: '#78350F', core: '#FDE68A' },
+  genjutsu: { primary: '#9333EA', secondary: '#DC2626', core: '#F5D0FE' },
   bloodline: { primary: '#9333EA', secondary: '#DC2626', core: '#FCA5A5' },
   emas: { primary: '#D97706', secondary: '#F59E0B', core: '#FEF08A' },
   tinta: { primary: '#251B15', secondary: '#5C4A3E', core: '#F6EFE2' },

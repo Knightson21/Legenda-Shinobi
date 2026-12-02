@@ -1,20 +1,25 @@
 import React, { useState } from 'react';
 import {
+  ARMOR_STYLE_CATALOG,
   EYE_COLOR_SWATCHES,
   FACE_ACCESSORY_CATALOG,
-  FACE_STYLE_CATALOG,
   HAIR_COLOR_SWATCHES,
-  HAIRSTYLE_CATALOG,
   HEADBAND_COLOR_SWATCHES,
   HEADBAND_STYLE_CATALOG,
+  HEADGEAR_CATALOG,
   OUTFIT_ACCENT_SWATCHES,
   OUTFIT_PRIMARY_SWATCHES,
   SKIN_COLOR_SWATCHES,
+  getFaceStyleCatalog,
+  getFaceStyleOption,
+  getHairStyleCatalog,
+  getHairStyleOption,
   normalizeAppearance,
 } from '../../game/customization';
 import { soundFx } from '../../game/sound';
 import type { AppearanceConfig, ElementType } from '../../game/types';
 import { ShinobiSprite } from './ShinobiSprite';
+import { NinjaSagaCatalogPicker } from './NinjaSagaCatalogPicker';
 
 export interface AppearanceCustomizerTabsProps {
   appearance: AppearanceConfig;
@@ -24,7 +29,7 @@ export interface AppearanceCustomizerTabsProps {
   hasCustomCostumeEquipped?: boolean;
 }
 
-type CustomizerTab = 'wajah' | 'rambut' | 'kostum';
+type CustomizerTab = 'ninjasaga' | 'wajah' | 'rambut' | 'kostum';
 
 /**
  * Shared 3-Tab Ninja Saga Character Customizer (3/4 Side-Facing Anime System).
@@ -39,8 +44,13 @@ export const AppearanceCustomizerTabs: React.FC<AppearanceCustomizerTabsProps> =
   onChange,
   hasCustomCostumeEquipped = false,
 }) => {
-  const [activeTab, setActiveTab] = useState<CustomizerTab>('wajah');
+  const [activeTab, setActiveTab] = useState<CustomizerTab>('ninjasaga');
   const norm = normalizeAppearance(appearance);
+  const faceCatalog = getFaceStyleCatalog(norm.gender);
+  const hairCatalog = getHairStyleCatalog(norm.gender);
+  const activeFaceOption = getFaceStyleOption(norm.gender, norm.faceStyle);
+  const activeHairOption = getHairStyleOption(norm.gender, norm.hairStyle);
+  const genderCatalogLabel = norm.gender === 'wanita' ? 'Kunoichi Wanita' : 'Shinobi Pria';
 
   const patch = (partial: Partial<AppearanceConfig>) => {
     soundFx.playClick();
@@ -49,14 +59,15 @@ export const AppearanceCustomizerTabs: React.FC<AppearanceCustomizerTabsProps> =
 
   return (
     <div className="rounded-xl border border-[#CBD5E1] bg-white p-4">
-      {/* Tab Bar */}
+      {/* Tab Bar + Quick Gender Switcher */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
         <div className="flex flex-wrap gap-1.5">
           {(
             [
-              { id: 'wajah', label: 'Wajah & Mata' },
-              { id: 'rambut', label: 'Rambut (10)' },
-              { id: 'kostum', label: 'Gaya & Kostum' },
+              { id: 'ninjasaga', label: 'Kostum & Rambut Ninja Saga' },
+              { id: 'wajah', label: 'Wajah & Topeng' },
+              { id: 'rambut', label: 'Rambut & Topi' },
+              { id: 'kostum', label: 'Zirah & Warna' },
             ] as const
           ).map((t) => (
             <button
@@ -66,7 +77,7 @@ export const AppearanceCustomizerTabs: React.FC<AppearanceCustomizerTabsProps> =
                 soundFx.playClick();
                 setActiveTab(t.id);
               }}
-              className={`rounded-lg px-3.5 py-2 text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+              className={`rounded-lg px-3.5 py-2 text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeTab === t.id
                   ? 'bg-[#1E1614] text-[#FDE047] shadow-sm'
                   : 'bg-[#E6EDF6] text-[#334155] hover:bg-[#DCE6F2]'
@@ -76,25 +87,53 @@ export const AppearanceCustomizerTabs: React.FC<AppearanceCustomizerTabsProps> =
             </button>
           ))}
         </div>
-        <span className="text-[11px] font-semibold text-[#64748B]">
-          Wajah 3/4 samping otomatis bereaksi saat bertarung
-        </span>
+
+        <div className="flex items-center gap-2">
+          <span className="hidden text-[11px] font-semibold text-[#64748B] sm:inline">
+            Katalog:
+          </span>
+          <div className="flex rounded-lg border border-[#CBD5E1] bg-[#E6EDF6] p-0.5">
+            {(['pria', 'wanita'] as const).map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => patch({ gender: g })}
+                className={`rounded-md px-2.5 py-1 text-[11px] font-extrabold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  norm.gender === g
+                    ? 'bg-[#1E1614] text-[#FDE047]'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                {g === 'pria' ? 'Pria' : 'Wanita'}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
+
+      {/* TAB 0: KATALOG ASLI NINJA SAGA (18 KOSTUM, WAJAH PRIA/WANITA, RAMBUT & 14 HEADGEAR ANIMASI) */}
+      {activeTab === 'ninjasaga' && (
+        <NinjaSagaCatalogPicker
+          appearance={norm}
+          onChangeAppearance={(next) => onChange(normalizeAppearance(next))}
+          layout="wide"
+        />
+      )}
 
       {/* TAB 1: WAJAH, WARNA MATA & AKSESORI */}
       {activeTab === 'wajah' && (
         <div className="space-y-4">
           <div>
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-extrabold text-[#0F172A]">
-                Pilihan Wajah 3/4 (8 Karakter)
+                Wajah 3/4 {genderCatalogLabel} (8 Karakter)
               </span>
               <span className="text-[11px] font-semibold text-[#64748B]">
-                {FACE_STYLE_CATALOG[norm.faceStyle]?.name}
+                {activeFaceOption.code} · {activeFaceOption.name}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {FACE_STYLE_CATALOG.map((face) => {
+              {faceCatalog.map((face) => {
                 const active = norm.faceStyle === face.id;
                 return (
                   <button
@@ -193,16 +232,16 @@ export const AppearanceCustomizerTabs: React.FC<AppearanceCustomizerTabsProps> =
       {activeTab === 'rambut' && (
         <div className="space-y-4">
           <div>
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-extrabold text-[#0F172A]">
-                Gaya Rambut 3/4 (10 Pilihan)
+                Gaya Rambut 3/4 {genderCatalogLabel} (10 Pilihan)
               </span>
               <span className="text-[11px] font-semibold text-[#64748B]">
-                {HAIRSTYLE_CATALOG[norm.hairStyle]?.name}
+                {activeHairOption.code} · {activeHairOption.name}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-              {HAIRSTYLE_CATALOG.map((style) => {
+              {hairCatalog.map((style) => {
                 const active = norm.hairStyle === style.id;
                 return (
                   <button
@@ -254,6 +293,57 @@ export const AppearanceCustomizerTabs: React.FC<AppearanceCustomizerTabsProps> =
                     }`}
                     aria-label={`Warna rambut ${sw.name}`}
                   />
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Enemy-Inspired Headgear (Ronin Hat, ANBU Mask, Samurai Kabuto, Shadow Hood, Oni Horns) */}
+          <div className="border-t border-[#E2E8F0] pt-4">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-extrabold text-[#0F172A]">
+                Penutup Kepala &amp; Topeng Khas Musuh (6 Pilihan)
+              </span>
+              <span className="text-[11px] font-semibold text-[#64748B]">
+                {HEADGEAR_CATALOG.find((h) => h.id === norm.headgear)?.name}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {HEADGEAR_CATALOG.map((hg) => {
+                const active = norm.headgear === hg.id;
+                return (
+                  <button
+                    key={hg.id}
+                    type="button"
+                    onClick={() => patch({ headgear: hg.id })}
+                    className={`flex items-center gap-2.5 rounded-xl border-2 p-2 text-left transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#DC2626] bg-[#1E1614] text-white'
+                        : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A] hover:border-[#64748B] hover:bg-[#EFF4FA]'
+                    }`}
+                  >
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#E6EDF6]/85">
+                      <ShinobiSprite
+                        appearance={{ ...norm, headgear: hg.id }}
+                        element={element}
+                        portraitOnly
+                        staticPreview
+                        size={46}
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-extrabold leading-tight truncate">
+                        {hg.name}
+                      </div>
+                      <div
+                        className={`mt-0.5 text-[10px] leading-tight ${
+                          active ? 'text-[#CBD5E1]' : 'text-[#64748B]'
+                        }`}
+                      >
+                        {hg.subtitle}
+                      </div>
+                    </div>
+                  </button>
                 );
               })}
             </div>
@@ -311,6 +401,44 @@ export const AppearanceCustomizerTabs: React.FC<AppearanceCustomizerTabsProps> =
                   );
                 })}
               </div>
+            </div>
+          </div>
+
+          {/* Armor Style Selector */}
+          <div className="border-t border-[#E2E8F0] pt-4">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-extrabold text-[#0F172A]">
+                Gaya Zirah &amp; Lapisan Seragam (4 Pilihan)
+              </span>
+              <span className="text-[11px] font-semibold text-[#64748B]">
+                {ARMOR_STYLE_CATALOG.find((a) => a.id === norm.armorStyle)?.name}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {ARMOR_STYLE_CATALOG.map((arm) => {
+                const active = norm.armorStyle === arm.id;
+                return (
+                  <button
+                    key={arm.id}
+                    type="button"
+                    onClick={() => patch({ armorStyle: arm.id })}
+                    className={`rounded-xl border-2 px-3 py-2 text-left transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#DC2626] bg-[#1E1614] text-[#FDE047]'
+                        : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A] hover:border-[#64748B] hover:bg-[#EFF4FA]'
+                    }`}
+                  >
+                    <div className="text-[11px] font-extrabold leading-tight">{arm.name}</div>
+                    <div
+                      className={`mt-0.5 text-[10px] leading-tight ${
+                        active ? 'text-[#CBD5E1]' : 'text-[#64748B]'
+                      }`}
+                    >
+                      {arm.subtitle}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

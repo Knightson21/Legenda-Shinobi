@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { ArenaTimeTheme } from '../../game/types';
 import { useVfx } from '../vfx/VfxContext';
 
@@ -8,6 +8,7 @@ export interface OrientalArenaBackdropHandle {
 
 export interface PixiOrientalArenaBackdropProps {
   theme: ArenaTimeTheme;
+  backdropUrl?: string;
   className?: string;
 }
 
@@ -223,11 +224,18 @@ function drawToriiGate(
 export const PixiOrientalArenaBackdrop = forwardRef<
   OrientalArenaBackdropHandle,
   PixiOrientalArenaBackdropProps
->(({ theme, className = '' }, ref) => {
+>(({ theme, backdropUrl, className = '' }, ref) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { effectiveQuality, prefersReducedMotion } = useVfx();
   const skyDarkenRef = useRef(0);
   const skyFlashRef = useRef(0);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [backdropUrl]);
+
+  const useImageBackdrop = Boolean(backdropUrl) && !imgFailed;
 
   useImperativeHandle(
     ref,
@@ -282,141 +290,133 @@ export const PixiOrientalArenaBackdrop = forwardRef<
     const renderFrame = (animate: boolean) => {
       if (animate) time += 0.016;
 
-      // 1. Sky Gradient
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, HORIZON);
-      skyGrad.addColorStop(0, pal.skyTop);
-      skyGrad.addColorStop(0.56, pal.skyMid);
-      skyGrad.addColorStop(1, pal.skyBot);
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, W, HORIZON + 8);
+      if (useImageBackdrop) {
+        ctx.clearRect(0, 0, W, H);
+      } else {
+        // Fallback procedural Flash-era Oriental courtyard
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, HORIZON);
+        skyGrad.addColorStop(0, pal.skyTop);
+        skyGrad.addColorStop(0.56, pal.skyMid);
+        skyGrad.addColorStop(1, pal.skyBot);
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, HORIZON + 8);
 
-      // 2. Celestial Orb (Sun / Moon / Blood Moon)
-      const orbX = theme === 'dusk' ? 930 : 640;
-      const orbY = theme === 'dusk' ? 150 : 210;
-      const orbR = theme === 'crimson' ? 104 : theme === 'sunset' ? 88 : 54;
+        const orbX = theme === 'dusk' ? 930 : 640;
+        const orbY = theme === 'dusk' ? 150 : 210;
+        const orbR = theme === 'crimson' ? 104 : theme === 'sunset' ? 88 : 54;
 
-      const halo = ctx.createRadialGradient(orbX, orbY, orbR * 0.4, orbX, orbY, orbR * 3.2);
-      halo.addColorStop(0, pal.sunHalo);
-      halo.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = halo;
-      ctx.fillRect(0, 0, W, HORIZON);
+        const halo = ctx.createRadialGradient(orbX, orbY, orbR * 0.4, orbX, orbY, orbR * 3.2);
+        halo.addColorStop(0, pal.sunHalo);
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, W, HORIZON);
 
-      ctx.fillStyle = pal.sunCore;
-      ctx.beginPath();
-      ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 3. Drifting Painted Clouds
-      ctx.fillStyle = pal.cloud;
-      for (let i = 0; i < 5; i++) {
-        const cx = ((i * 310 + time * (10 + i * 2.5)) % (W + 320)) - 160;
-        const cy = 92 + (i % 3) * 58;
+        ctx.fillStyle = pal.sunCore;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, 130 + (i % 2) * 35, 19, 0, 0, Math.PI * 2);
+        ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
         ctx.fill();
-      }
 
-      // 4. Far Misty Mountains
-      ctx.fillStyle = pal.mtnFar;
-      ctx.beginPath();
-      ctx.moveTo(0, HORIZON);
-      ctx.lineTo(0, 316);
-      ctx.quadraticCurveTo(160, 224, 340, 298);
-      ctx.quadraticCurveTo(510, 206, 680, 292);
-      ctx.quadraticCurveTo(880, 198, 1080, 286);
-      ctx.quadraticCurveTo(1180, 250, W, 304);
-      ctx.lineTo(W, HORIZON);
-      ctx.closePath();
-      ctx.fill();
+        ctx.fillStyle = pal.cloud;
+        for (let i = 0; i < 5; i++) {
+          const cx = ((i * 310 + time * (10 + i * 2.5)) % (W + 320)) - 160;
+          const cy = 92 + (i % 3) * 58;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 130 + (i % 2) * 35, 19, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
-      // Atmospheric Mist Band
-      const mistGrad = ctx.createLinearGradient(0, 270, 0, HORIZON);
-      mistGrad.addColorStop(0, 'rgba(0,0,0,0)');
-      mistGrad.addColorStop(1, pal.mist);
-      ctx.fillStyle = mistGrad;
-      ctx.fillRect(0, 270, W, HORIZON - 270);
-
-      // 5. Mid Mountains & Distant Pagoda Silhouettes
-      ctx.fillStyle = pal.mtnMid;
-      ctx.beginPath();
-      ctx.moveTo(0, HORIZON);
-      ctx.lineTo(0, 368);
-      ctx.quadraticCurveTo(190, 304, 410, 376);
-      ctx.quadraticCurveTo(640, 336, 870, 370);
-      ctx.quadraticCurveTo(1090, 298, W, 360);
-      ctx.lineTo(W, HORIZON);
-      ctx.closePath();
-      ctx.fill();
-
-      drawPagoda(ctx, 210, HORIZON - 24, 1.05, pal.pagoda);
-      drawPagoda(ctx, 1075, HORIZON - 18, 0.92, pal.pagoda);
-
-      // 6. Framing Center-Background Vermilion Torii Gate
-      drawToriiGate(ctx, 640, HORIZON + 4, 1.18, pal);
-
-      // 7. Courtyard Stone Wall Balustrade along Horizon
-      ctx.fillStyle = '#251F24';
-      ctx.fillRect(0, HORIZON - 14, W, 18);
-      ctx.fillStyle = '#3B3338';
-      ctx.fillRect(0, HORIZON - 16, W, 5);
-      // Warm stone lanterns flanking Torii
-      for (const lx of [430, 850]) {
-        ctx.fillStyle = '#2A2328';
-        ctx.fillRect(lx - 8, HORIZON - 46, 16, 36);
-        ctx.fillStyle = '#FCD34D';
-        ctx.fillRect(lx - 5, HORIZON - 40, 10, 10);
-        const lg = ctx.createRadialGradient(lx, HORIZON - 35, 2, lx, HORIZON - 35, 34);
-        lg.addColorStop(0, 'rgba(252, 211, 77, 0.45)');
-        lg.addColorStop(1, 'rgba(252, 211, 77, 0)');
-        ctx.fillStyle = lg;
+        ctx.fillStyle = pal.mtnFar;
         ctx.beginPath();
-        ctx.arc(lx, HORIZON - 35, 34, 0, Math.PI * 2);
+        ctx.moveTo(0, HORIZON);
+        ctx.lineTo(0, 316);
+        ctx.quadraticCurveTo(160, 224, 340, 298);
+        ctx.quadraticCurveTo(510, 206, 680, 292);
+        ctx.quadraticCurveTo(880, 198, 1080, 286);
+        ctx.quadraticCurveTo(1180, 250, W, 304);
+        ctx.lineTo(W, HORIZON);
+        ctx.closePath();
         ctx.fill();
-      }
 
-      // 8. Perspective Stone Courtyard Floor
-      const groundGrad = ctx.createLinearGradient(0, HORIZON, 0, H);
-      groundGrad.addColorStop(0, pal.groundLine);
-      groundGrad.addColorStop(0.18, pal.groundBase);
-      groundGrad.addColorStop(1, '#1B171A');
-      ctx.fillStyle = groundGrad;
-      ctx.fillRect(0, HORIZON, W, H - HORIZON);
+        const mistGrad = ctx.createLinearGradient(0, 270, 0, HORIZON);
+        mistGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        mistGrad.addColorStop(1, pal.mist);
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(0, 270, W, HORIZON - 270);
 
-      // Perspective stone tile lines radiating from vanishing point (640, 320)
-      ctx.strokeStyle = pal.groundLine;
-      ctx.lineWidth = 2;
-      for (let i = -8; i <= 8; i++) {
+        ctx.fillStyle = pal.mtnMid;
         ctx.beginPath();
-        ctx.moveTo(640 + i * 56, HORIZON);
-        ctx.lineTo(640 + i * 165, H);
-        ctx.stroke();
-      }
-      // Horizontal perspective stone rows
-      const rows = [HORIZON + 22, HORIZON + 54, HORIZON + 96, HORIZON + 150, HORIZON + 216];
-      for (const ry of rows) {
-        ctx.beginPath();
-        ctx.moveTo(0, ry);
-        ctx.lineTo(W, ry);
-        ctx.stroke();
+        ctx.moveTo(0, HORIZON);
+        ctx.lineTo(0, 368);
+        ctx.quadraticCurveTo(190, 304, 410, 376);
+        ctx.quadraticCurveTo(640, 336, 870, 370);
+        ctx.quadraticCurveTo(1090, 298, W, 360);
+        ctx.lineTo(W, HORIZON);
+        ctx.closePath();
+        ctx.fill();
+
+        drawPagoda(ctx, 210, HORIZON - 24, 1.05, pal.pagoda);
+        drawPagoda(ctx, 1075, HORIZON - 18, 0.92, pal.pagoda);
+        drawToriiGate(ctx, 640, HORIZON + 4, 1.18, pal);
+
+        ctx.fillStyle = '#251F24';
+        ctx.fillRect(0, HORIZON - 14, W, 18);
+        ctx.fillStyle = '#3B3338';
+        ctx.fillRect(0, HORIZON - 16, W, 5);
+        for (const lx of [430, 850]) {
+          ctx.fillStyle = '#2A2328';
+          ctx.fillRect(lx - 8, HORIZON - 46, 16, 36);
+          ctx.fillStyle = '#FCD34D';
+          ctx.fillRect(lx - 5, HORIZON - 40, 10, 10);
+          const lg = ctx.createRadialGradient(lx, HORIZON - 35, 2, lx, HORIZON - 35, 34);
+          lg.addColorStop(0, 'rgba(252, 211, 77, 0.45)');
+          lg.addColorStop(1, 'rgba(252, 211, 77, 0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(lx, HORIZON - 35, 34, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const groundGrad = ctx.createLinearGradient(0, HORIZON, 0, H);
+        groundGrad.addColorStop(0, pal.groundLine);
+        groundGrad.addColorStop(0.18, pal.groundBase);
+        groundGrad.addColorStop(1, '#1B171A');
+        ctx.fillStyle = groundGrad;
+        ctx.fillRect(0, HORIZON, W, H - HORIZON);
+
+        ctx.strokeStyle = pal.groundLine;
+        ctx.lineWidth = 2;
+        for (let i = -8; i <= 8; i++) {
+          ctx.beginPath();
+          ctx.moveTo(640 + i * 56, HORIZON);
+          ctx.lineTo(640 + i * 165, H);
+          ctx.stroke();
+        }
+        const rows = [HORIZON + 22, HORIZON + 54, HORIZON + 96, HORIZON + 150, HORIZON + 216];
+        for (const ry of rows) {
+          ctx.beginPath();
+          ctx.moveTo(0, ry);
+          ctx.lineTo(W, ry);
+          ctx.stroke();
+        }
       }
 
-      // Ornate Golden / Elemental Center Arena Duel Circle
+      // Subtle Ornate Arena Floor Duel Circle Accent
       ctx.save();
-      ctx.translate(640, 578);
-      ctx.scale(1, 0.28);
+      ctx.translate(640, 588);
+      ctx.scale(1, 0.25);
       ctx.strokeStyle = pal.ringColor;
-      ctx.lineWidth = 8;
+      ctx.lineWidth = useImageBackdrop ? 5 : 8;
       ctx.beginPath();
       ctx.arc(0, 0, 345, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
       ctx.setLineDash([24, 16]);
       ctx.beginPath();
       ctx.arc(0, 0, 295, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      // 9. Petir Jutsu Atmospheric Sky Darken & Flash
+      // Petir Jutsu Atmospheric Sky Darken & Flash
       if (skyDarkenRef.current > 0.01) {
         ctx.fillStyle = `rgba(6, 10, 24, ${skyDarkenRef.current.toFixed(3)})`;
         ctx.fillRect(0, 0, W, H);
@@ -428,7 +428,7 @@ export const PixiOrientalArenaBackdrop = forwardRef<
         skyFlashRef.current *= 0.78;
       }
 
-      // 10. Ambient Sakura Petals / Fireflies / Rising Embers
+      // Ambient Sakura Petals / Fireflies / Rising Embers
       for (const p of ambients) {
         if (animate) {
           p.phase += 0.04;
@@ -445,7 +445,7 @@ export const PixiOrientalArenaBackdrop = forwardRef<
         ctx.translate(p.x, p.y);
         if (pal.ambientKind === 'petal') {
           ctx.rotate(p.angle);
-          ctx.fillStyle = 'rgba(255, 198, 214, 0.85)';
+          ctx.fillStyle = 'rgba(255, 198, 214, 0.88)';
           ctx.beginPath();
           ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -485,16 +485,40 @@ export const PixiOrientalArenaBackdrop = forwardRef<
     };
     rafId = window.requestAnimationFrame(loop);
     return () => window.cancelAnimationFrame(rafId);
-  }, [theme, effectiveQuality, prefersReducedMotion]);
+  }, [theme, effectiveQuality, prefersReducedMotion, useImageBackdrop]);
+
+  const themeOverlayStyle =
+    theme === 'dusk'
+      ? 'linear-gradient(180deg, rgba(10, 20, 42, 0.34) 0%, rgba(18, 40, 62, 0.14) 58%, rgba(10, 14, 24, 0.38) 100%)'
+      : theme === 'crimson'
+      ? 'linear-gradient(180deg, rgba(44, 8, 16, 0.30) 0%, rgba(120, 28, 22, 0.14) 58%, rgba(22, 10, 12, 0.38) 100%)'
+      : 'linear-gradient(180deg, rgba(42, 22, 18, 0.14) 0%, rgba(217, 138, 62, 0.08) 55%, rgba(18, 12, 10, 0.30) 100%)';
 
   return (
-    <canvas
-      ref={canvasRef}
-      width={W}
-      height={H}
+    <div
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${className}`}
-    />
+      className={`pointer-events-none absolute inset-0 h-full w-full overflow-hidden ${className}`}
+    >
+      {useImageBackdrop && backdropUrl && (
+        <>
+          <img
+            src={backdropUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+            draggable={false}
+          />
+          <div className="absolute inset-0" style={{ background: themeOverlayStyle }} />
+        </>
+      )}
+      <canvas
+        ref={canvasRef}
+        width={W}
+        height={H}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    </div>
   );
 });
 

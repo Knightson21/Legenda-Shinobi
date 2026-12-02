@@ -1,4 +1,4 @@
-import type { ElementType, JutsuCategory } from './types';
+import type { ElementType, JutsuCategory, JutsuDeliveryMode } from './types';
 
 export type EnemySpriteId =
   | 'ene_01'
@@ -42,6 +42,7 @@ export interface EnemySpriteMeta {
   element: ElementType;
   description: string;
   locations: string;
+  signatureAttack?: string;
   scale?: number;
   frameRanges?: {
     idle: number[];
@@ -188,8 +189,9 @@ export const ENEMY_SPRITE_LIST: EnemySpriteMeta[] = [
     name: 'Boneka Tanuki Kloning',
     category: 'latihan',
     element: 'angin',
-    description: 'Boneka latihan berwujud tanuki yang mampu membelah diri dengan kepulan asap jutsu.',
+    description: 'Boneka jerami berwujud tanuki dengan target merah di dada yang membelah diri dengan kepulan asap kloning.',
     locations: 'Misi Rank D: Tantangan Boneka Tanuki & Boss Kitsune',
+    signatureAttack: 'Asap Kloning Bayangan & Serbuan Tanuki',
     scale: 1.04,
   },
   {
@@ -423,52 +425,55 @@ export interface SkillAssetMeta {
   vfxCols: number[]; // active columns 0..7 containing the best VFX frames
   stripStickman: boolean;
   motionStyle: SkillVfxMotionStyle;
+  deliveryMode: JutsuDeliveryMode;
+  katakanaSfx?: string;
+  usesHandSeal?: boolean;
 }
 
 export const SKILL_ASSET_LIST: SkillAssetMeta[] = [
   // Sheet 1 (skill_01 .. skill_20)
-  { id: 'skill_01', sheetUrl: SKILL_SHEET_1_URL, row: 0, label: 'Aliran Petir Tanah', element: 'petir', vfxCols: [2, 3, 4, 5], stripStickman: true, motionStyle: 'impact' },
-  { id: 'skill_02', sheetUrl: SKILL_SHEET_1_URL, row: 1, label: 'Penyamaran Rubah', element: 'taijutsu', vfxCols: [3, 4, 5, 6], stripStickman: false, motionStyle: 'transform' },
-  { id: 'skill_03', sheetUrl: SKILL_SHEET_1_URL, row: 2, label: 'Transformasi Kimono', element: 'taijutsu', vfxCols: [3, 4, 5, 6], stripStickman: false, motionStyle: 'transform' },
-  { id: 'skill_04', sheetUrl: SKILL_SHEET_1_URL, row: 3, label: 'Ilusi Pesona', element: 'bloodline', vfxCols: [3, 4, 5, 6], stripStickman: false, motionStyle: 'transform' },
-  { id: 'skill_05', sheetUrl: SKILL_SHEET_1_URL, row: 4, label: 'Ledakan Kilat', element: 'petir', vfxCols: [5, 6, 5], stripStickman: true, motionStyle: 'impact' },
-  { id: 'skill_06', sheetUrl: SKILL_SHEET_1_URL, row: 5, label: 'Pusaran Angin Daun', element: 'angin', vfxCols: [5, 5, 6], stripStickman: true, motionStyle: 'pillar' },
-  { id: 'skill_07', sheetUrl: SKILL_SHEET_1_URL, row: 6, label: 'Longsoran Batu', element: 'tanah', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'impact' },
-  { id: 'skill_08', sheetUrl: SKILL_SHEET_1_URL, row: 7, label: 'Cambuk Naga Air', element: 'air', vfxCols: [5, 5, 6], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_09', sheetUrl: SKILL_SHEET_1_URL, row: 8, label: 'Letusan Geiser Air', element: 'air', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar' },
-  { id: 'skill_10', sheetUrl: SKILL_SHEET_1_URL, row: 9, label: 'Bola Api Katon', element: 'api', vfxCols: [5, 6], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_11', sheetUrl: SKILL_SHEET_1_URL, row: 10, label: 'Semburan Napas Api', element: 'api', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_12', sheetUrl: SKILL_SHEET_1_URL, row: 11, label: 'Hantaman Retak Bumi', element: 'tanah', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'impact' },
-  { id: 'skill_13', sheetUrl: SKILL_SHEET_1_URL, row: 12, label: 'Tornado Langit', element: 'angin', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar' },
-  { id: 'skill_14', sheetUrl: SKILL_SHEET_1_URL, row: 13, label: 'Tusukan Seribu Kilat', element: 'petir', vfxCols: [2, 3, 4, 5], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_15', sheetUrl: SKILL_SHEET_1_URL, row: 14, label: 'Pilar Petir Kembar', element: 'petir', vfxCols: [4, 5, 6, 7], stripStickman: true, motionStyle: 'pillar' },
-  { id: 'skill_16', sheetUrl: SKILL_SHEET_1_URL, row: 15, label: 'Hembusan Badai Angin', element: 'angin', vfxCols: [5, 7], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_17', sheetUrl: SKILL_SHEET_1_URL, row: 16, label: 'Perisai Putaran Cakra', element: 'angin', vfxCols: [2, 3, 4, 5], stripStickman: true, motionStyle: 'aura' },
-  { id: 'skill_18', sheetUrl: SKILL_SHEET_1_URL, row: 17, label: 'Burung Api Phoenix', element: 'api', vfxCols: [3, 4, 5, 6, 7], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_19', sheetUrl: SKILL_SHEET_1_URL, row: 18, label: 'Pilar Pusaran Neraka', element: 'api', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar' },
-  { id: 'skill_20', sheetUrl: SKILL_SHEET_1_URL, row: 19, label: 'Roda Api Memutar', element: 'api', vfxCols: [5, 6], stripStickman: true, motionStyle: 'impact' },
+  { id: 'skill_01', sheetUrl: SKILL_SHEET_1_URL, row: 0, label: 'Aliran Petir Tanah', element: 'petir', vfxCols: [2, 3, 4, 5], stripStickman: true, motionStyle: 'impact', deliveryMode: 'ground_eruption', katakanaSfx: 'バチッ', usesHandSeal: true },
+  { id: 'skill_02', sheetUrl: SKILL_SHEET_1_URL, row: 1, label: 'Genjutsu: Tatapan Segel Pusing', element: 'genjutsu', vfxCols: [3, 4, 5, 6], stripStickman: false, motionStyle: 'aura', deliveryMode: 'genjutsu_illusion', katakanaSfx: 'ギラッ', usesHandSeal: true },
+  { id: 'skill_03', sheetUrl: SKILL_SHEET_1_URL, row: 2, label: 'Genjutsu: Kawanan Gagak Bayangan', element: 'genjutsu', vfxCols: [3, 4, 5, 6], stripStickman: false, motionStyle: 'aura', deliveryMode: 'genjutsu_illusion', katakanaSfx: 'カァッ', usesHandSeal: true },
+  { id: 'skill_04', sheetUrl: SKILL_SHEET_1_URL, row: 3, label: 'Genjutsu: Belenggu Cermin Mental', element: 'genjutsu', vfxCols: [3, 4, 5, 6], stripStickman: false, motionStyle: 'aura', deliveryMode: 'genjutsu_illusion', katakanaSfx: 'キィン', usesHandSeal: true },
+  { id: 'skill_05', sheetUrl: SKILL_SHEET_1_URL, row: 4, label: 'Tombak Kilat Petir', element: 'petir', vfxCols: [5, 6, 5], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_06', sheetUrl: SKILL_SHEET_1_URL, row: 5, label: 'Pusaran Angin Daun', element: 'angin', vfxCols: [5, 5, 6], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'シャッ', usesHandSeal: true },
+  { id: 'skill_07', sheetUrl: SKILL_SHEET_1_URL, row: 6, label: 'Hujan Batu Tinju', element: 'tanah', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'impact', deliveryMode: 'sky_strike', katakanaSfx: 'ガッ', usesHandSeal: true },
+  { id: 'skill_08', sheetUrl: SKILL_SHEET_1_URL, row: 7, label: 'Taring Cambuk Air', element: 'air', vfxCols: [5, 5, 6], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'シャッ', usesHandSeal: true },
+  { id: 'skill_09', sheetUrl: SKILL_SHEET_1_URL, row: 8, label: 'Kabut Geiser Pemulih', element: 'air', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'aura', deliveryMode: 'self_aura', katakanaSfx: 'シュッ', usesHandSeal: true },
+  { id: 'skill_10', sheetUrl: SKILL_SHEET_1_URL, row: 9, label: 'Bola Api Katon', element: 'api', vfxCols: [5, 6], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_11', sheetUrl: SKILL_SHEET_1_URL, row: 10, label: 'Hujan Bunga Phoenix', element: 'api', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_12', sheetUrl: SKILL_SHEET_1_URL, row: 11, label: 'Hantaman Retak Bumi', element: 'tanah', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'ground_eruption', katakanaSfx: 'ガッ', usesHandSeal: true },
+  { id: 'skill_13', sheetUrl: SKILL_SHEET_1_URL, row: 12, label: 'Tornado Langit', element: 'angin', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'ground_eruption', katakanaSfx: 'シャッ', usesHandSeal: true },
+  { id: 'skill_14', sheetUrl: SKILL_SHEET_1_URL, row: 13, label: 'Tusukan Chidori Kilat', element: 'petir', vfxCols: [2, 3, 4, 5], stripStickman: true, motionStyle: 'impact', deliveryMode: 'melee_dash', katakanaSfx: 'バチッ', usesHandSeal: true },
+  { id: 'skill_15', sheetUrl: SKILL_SHEET_1_URL, row: 14, label: 'Pilar Petir Kembar', element: 'petir', vfxCols: [4, 5, 6, 7], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'sky_strike', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_16', sheetUrl: SKILL_SHEET_1_URL, row: 15, label: 'Meriam Vakum Angin', element: 'angin', vfxCols: [5, 7], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'シャッ', usesHandSeal: true },
+  { id: 'skill_17', sheetUrl: SKILL_SHEET_1_URL, row: 16, label: 'Kubah Badai Penangkis', element: 'angin', vfxCols: [2, 3, 4, 5], stripStickman: true, motionStyle: 'aura', deliveryMode: 'self_aura', katakanaSfx: 'シャッ', usesHandSeal: true },
+  { id: 'skill_18', sheetUrl: SKILL_SHEET_1_URL, row: 17, label: 'Sayap Burung Phoenix', element: 'api', vfxCols: [3, 4, 5, 6, 7], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_19', sheetUrl: SKILL_SHEET_1_URL, row: 18, label: 'Pusaran Pilar Neraka', element: 'api', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'ground_eruption', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_20', sheetUrl: SKILL_SHEET_1_URL, row: 19, label: 'Roda Api Berputar', element: 'api', vfxCols: [5, 6], stripStickman: true, motionStyle: 'impact', deliveryMode: 'melee_dash', katakanaSfx: 'ガッ', usesHandSeal: true },
 
   // Sheet 2 (skill_21 .. skill_40)
-  { id: 'skill_21', sheetUrl: SKILL_SHEET_2_URL, row: 0, label: 'Sinar Matahari Katon', element: 'api', vfxCols: [3, 4, 3], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_22', sheetUrl: SKILL_SHEET_2_URL, row: 1, label: 'Peluru Tekanan Air', element: 'air', vfxCols: [5, 6], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_23', sheetUrl: SKILL_SHEET_2_URL, row: 2, label: 'Pusaran Tsunami Naga', element: 'air', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar' },
-  { id: 'skill_24', sheetUrl: SKILL_SHEET_2_URL, row: 3, label: 'Penjara Bola Air', element: 'air', vfxCols: [3, 4, 5, 6], stripStickman: true, motionStyle: 'impact' },
-  { id: 'skill_25', sheetUrl: SKILL_SHEET_2_URL, row: 4, label: 'Hiu Pemburu Samudra', element: 'air', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_26', sheetUrl: SKILL_SHEET_2_URL, row: 5, label: 'Tembakan Energi Petir', element: 'petir', vfxCols: [3, 4, 5], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_27', sheetUrl: SKILL_SHEET_2_URL, row: 6, label: 'Roh Dewa Halilintar', element: 'petir', vfxCols: [3, 4, 5, 6], stripStickman: true, motionStyle: 'pillar' },
-  { id: 'skill_28', sheetUrl: SKILL_SHEET_2_URL, row: 7, label: 'Rentetan Bom Api', element: 'api', vfxCols: [3, 4, 5, 6, 7], stripStickman: true, motionStyle: 'impact' },
-  { id: 'skill_29', sheetUrl: SKILL_SHEET_2_URL, row: 8, label: 'Tornado Kembar Raksasa', element: 'angin', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar' },
-  { id: 'skill_30', sheetUrl: SKILL_SHEET_2_URL, row: 9, label: 'Tebasan Badai Beruntun', element: 'angin', vfxCols: [3, 4, 5], stripStickman: true, motionStyle: 'impact' },
-  { id: 'skill_31', sheetUrl: SKILL_SHEET_2_URL, row: 10, label: 'Pilar Batu Raksasa', element: 'tanah', vfxCols: [3, 4, 5], stripStickman: true, motionStyle: 'pillar' },
-  { id: 'skill_32', sheetUrl: SKILL_SHEET_2_URL, row: 11, label: 'Naga Lumpur Golem', element: 'tanah', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'projectile' },
-  { id: 'skill_33', sheetUrl: SKILL_SHEET_2_URL, row: 12, label: 'Kubah Perisai Air', element: 'air', vfxCols: [3, 4, 5, 6], stripStickman: true, motionStyle: 'aura' },
-  { id: 'skill_34', sheetUrl: SKILL_SHEET_2_URL, row: 13, label: 'Tinju Golem Batu', element: 'tanah', vfxCols: [3, 4, 5], stripStickman: true, motionStyle: 'impact' },
-  { id: 'skill_35', sheetUrl: SKILL_SHEET_2_URL, row: 14, label: 'Rantai Belenggu Kilat', element: 'petir', vfxCols: [3, 4, 4], stripStickman: true, motionStyle: 'impact' },
-  { id: 'skill_36', sheetUrl: SKILL_SHEET_2_URL, row: 15, label: 'Perisai Cakra Merah', element: 'bloodline', vfxCols: [3, 4, 5], stripStickman: true, motionStyle: 'aura' },
-  { id: 'skill_37', sheetUrl: SKILL_SHEET_2_URL, row: 16, label: 'Segel Yin-Yang Pemulih', element: 'bloodline', vfxCols: [3, 4, 5, 6], stripStickman: true, motionStyle: 'aura' },
-  { id: 'skill_38', sheetUrl: SKILL_SHEET_2_URL, row: 17, label: 'Sambaran Petir Langit', element: 'petir', vfxCols: [3, 4, 3], stripStickman: true, motionStyle: 'pillar' },
-  { id: 'skill_39', sheetUrl: SKILL_SHEET_2_URL, row: 18, label: 'Fokus Pemulih Cakra', element: 'taijutsu', vfxCols: [4, 5, 4], stripStickman: true, motionStyle: 'aura' },
-  { id: 'skill_40', sheetUrl: SKILL_SHEET_2_URL, row: 19, label: 'Gelombang Pedang Cakra', element: 'angin', vfxCols: [3, 4, 5, 6], stripStickman: true, motionStyle: 'projectile' },
+  { id: 'skill_21', sheetUrl: SKILL_SHEET_2_URL, row: 0, label: 'Sinar Matahari Katon', element: 'api', vfxCols: [3, 4, 3], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'sky_strike', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_22', sheetUrl: SKILL_SHEET_2_URL, row: 1, label: 'Peluru Tekanan Air', element: 'air', vfxCols: [5, 6], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'ガッ', usesHandSeal: true },
+  { id: 'skill_23', sheetUrl: SKILL_SHEET_2_URL, row: 2, label: 'Pusaran Tsunami Naga', element: 'air', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'ground_eruption', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_24', sheetUrl: SKILL_SHEET_2_URL, row: 3, label: 'Penjara Bola Air', element: 'air', vfxCols: [3, 4, 5, 6], stripStickman: true, motionStyle: 'impact', deliveryMode: 'ground_eruption', katakanaSfx: 'ガッ', usesHandSeal: true },
+  { id: 'skill_25', sheetUrl: SKILL_SHEET_2_URL, row: 4, label: 'Hiu Pemburu Samudra', element: 'air', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'ガッ', usesHandSeal: true },
+  { id: 'skill_26', sheetUrl: SKILL_SHEET_2_URL, row: 5, label: 'Gelombang Energi Petir', element: 'petir', vfxCols: [3, 4, 5], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_27', sheetUrl: SKILL_SHEET_2_URL, row: 6, label: 'Roh Dewa Halilintar', element: 'petir', vfxCols: [3, 4, 5, 6], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'sky_strike', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_28', sheetUrl: SKILL_SHEET_2_URL, row: 7, label: 'Rentetan Bom Api', element: 'api', vfxCols: [3, 4, 5, 6, 7], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'sky_strike', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_29', sheetUrl: SKILL_SHEET_2_URL, row: 8, label: 'Tornado Kembar Raksasa', element: 'angin', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'ground_eruption', katakanaSfx: 'シャッ', usesHandSeal: true },
+  { id: 'skill_30', sheetUrl: SKILL_SHEET_2_URL, row: 9, label: 'Tebasan Badai Beruntun', element: 'angin', vfxCols: [3, 4, 5], stripStickman: true, motionStyle: 'impact', deliveryMode: 'melee_dash', katakanaSfx: 'シャッ', usesHandSeal: false },
+  { id: 'skill_31', sheetUrl: SKILL_SHEET_2_URL, row: 10, label: 'Pilar Monolit Batu', element: 'tanah', vfxCols: [3, 4, 5], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'ground_eruption', katakanaSfx: 'ガッ', usesHandSeal: true },
+  { id: 'skill_32', sheetUrl: SKILL_SHEET_2_URL, row: 11, label: 'Pemanggilan Golem Bumi', element: 'tanah', vfxCols: [4, 5, 6], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'ground_eruption', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_33', sheetUrl: SKILL_SHEET_2_URL, row: 12, label: 'Kubah Perisai Air', element: 'air', vfxCols: [3, 4, 5, 6], stripStickman: true, motionStyle: 'aura', deliveryMode: 'self_aura', katakanaSfx: 'シャッ', usesHandSeal: true },
+  { id: 'skill_34', sheetUrl: SKILL_SHEET_2_URL, row: 13, label: 'Tangan Lumpur Raksasa', element: 'tanah', vfxCols: [3, 4, 5], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'ground_eruption', katakanaSfx: 'ガッ', usesHandSeal: true },
+  { id: 'skill_35', sheetUrl: SKILL_SHEET_2_URL, row: 14, label: 'Rantai Belenggu Kilat', element: 'petir', vfxCols: [3, 4, 4], stripStickman: true, motionStyle: 'impact', deliveryMode: 'ground_eruption', katakanaSfx: 'バチッ', usesHandSeal: true },
+  { id: 'skill_36', sheetUrl: SKILL_SHEET_2_URL, row: 15, label: 'Perisai Cakra Merah', element: 'taijutsu', vfxCols: [3, 4, 5], stripStickman: true, motionStyle: 'aura', deliveryMode: 'self_aura', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_37', sheetUrl: SKILL_SHEET_2_URL, row: 16, label: 'Segel Yin-Yang Pemulih', element: 'taijutsu', vfxCols: [3, 4, 5, 6], stripStickman: true, motionStyle: 'aura', deliveryMode: 'self_aura', katakanaSfx: 'シュッ', usesHandSeal: true },
+  { id: 'skill_38', sheetUrl: SKILL_SHEET_2_URL, row: 17, label: 'Sambaran Petir Langit', element: 'petir', vfxCols: [3, 4, 3], stripStickman: true, motionStyle: 'pillar', deliveryMode: 'sky_strike', katakanaSfx: 'ゴッ', usesHandSeal: true },
+  { id: 'skill_39', sheetUrl: SKILL_SHEET_2_URL, row: 18, label: 'Langkah Kilat +SP', element: 'taijutsu', vfxCols: [4, 5, 4], stripStickman: true, motionStyle: 'aura', deliveryMode: 'self_aura', katakanaSfx: 'シュッ', usesHandSeal: true },
+  { id: 'skill_40', sheetUrl: SKILL_SHEET_2_URL, row: 19, label: 'Gelombang Sabit Angin', element: 'angin', vfxCols: [3, 4, 5, 6], stripStickman: true, motionStyle: 'projectile', deliveryMode: 'projectile', katakanaSfx: 'シャッ', usesHandSeal: true },
 ];
 
 export const SKILL_ASSET_BY_ID: Record<SkillAssetId, SkillAssetMeta> = Object.fromEntries(

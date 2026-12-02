@@ -42,38 +42,44 @@ export const ModalShell: React.FC<ModalShellProps> = ({
             ? { duration: 0 }
             : { type: 'spring', stiffness: 460, damping: 28, mass: 0.65 }
         }
-        className={`parchment-panel flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl ${maxWidthClass}`}
+        className={`parchment-panel flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl ${maxWidthClass}`}
       >
-        {/* Top Deep Navy Blueprint Header */}
-        <div className="flex items-center justify-between gap-4 border-b-2 border-[#1E293B] bg-[#141D2F] px-5 py-3.5 text-[#F4F7FB]">
-          <div className="min-w-0">
-            <h2 className="font-display text-xl font-bold tracking-tight text-[#F4F7FB] truncate">
-              {title}
-            </h2>
-            {subtitle && (
-              <p className="text-xs text-[#94A3B8] truncate">{subtitle}</p>
-            )}
+        {/* Classic Ninja Saga Walnut Wood & Bronze Scroll Header */}
+        <div className="flex items-center justify-between gap-4 border-b-2 border-[#1A120B] bg-gradient-to-b from-[#6B4426] via-[#54341C] to-[#3E2412] px-5 py-3 text-[#FFF7E6] shadow-[inset_0_1px_0_rgba(255,235,195,0.28)]">
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              className="h-8 w-1.5 shrink-0 rounded-full border border-[#1A120B] bg-gradient-to-b from-[#FDE047] via-[#D99B26] to-[#B91C1C]"
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <h2 className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-[#FFF7E6] drop-shadow-[0_1px_1px_rgba(0,0,0,0.7)] truncate">
+                {title}
+              </h2>
+              {subtitle && (
+                <p className="text-xs font-medium text-[#E7CFA7] truncate">{subtitle}</p>
+              )}
+            </div>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             {rightSlot}
             <motion.button
               type="button"
-              whileHover={noMotion ? undefined : { scale: 1.06 }}
+              whileHover={noMotion ? undefined : { scale: 1.07 }}
               whileTap={noMotion ? undefined : { scale: 0.92 }}
               onClick={() => {
                 soundFx.playClick();
                 onClose();
               }}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#334155] bg-[#1E293B] text-[#F4F7FB] transition-colors hover:bg-[#DC2626] hover:border-[#DC2626] cursor-pointer"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#1A120B] bg-gradient-to-b from-[#E55342] via-[#C93626] to-[#941E12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_2px_4px_rgba(0,0,0,0.4)] transition-all hover:brightness-110 cursor-pointer"
               aria-label="Tutup jendela"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5 stroke-[2.75]" />
             </motion.button>
           </div>
         </div>
 
-        {/* Scrollable Blueprint Body */}
-        <div className="shinobi-scroll flex-1 overflow-y-auto bg-[#F4F7FB] p-5 sm:p-6">
+        {/* Scrollable Warm Ninja Saga Parchment Interior */}
+        <div className="shinobi-scroll flex-1 overflow-y-auto bg-gradient-to-b from-[#EFE0C3] to-[#E4CAA0] p-4 sm:p-5 text-[#24160B]">
           {children}
         </div>
       </motion.div>

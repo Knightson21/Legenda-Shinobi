@@ -1,10 +1,18 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, Info, Sparkles, X } from 'lucide-react';
+import type {
+  BoneCalibrationOverride,
+  ModularRigSubjectId,
+  RigCalibrationMap,
+} from '../../game/modularRigSystem';
+import type {
+  RigVariantOverrideMap,
+  RigVariantPatch,
+} from '../../game/shinobiRigVariants';
+import type { Gender } from '../../game/types';
 
 export type VfxQuality = 'penuh' | 'ringan' | 'nonaktif';
-
-export type CharacterVisualMode = 'pixi_rig' | 'anime_hd';
 
 export type ToastTone = 'sukses' | 'gagal' | 'info' | 'levelup';
 
@@ -28,9 +36,25 @@ interface VfxContextValue {
   prefersReducedMotion: boolean;
   setQuality: (q: VfxQuality) => void;
   cycleQuality: () => void;
-  characterVisualMode: CharacterVisualMode;
-  setCharacterVisualMode: (mode: CharacterVisualMode) => void;
-  toggleCharacterVisualMode: () => void;
+  /** Global visual rig debug overlay (hidden dev tool toggled via Ctrl+Shift+D or Lab Rig) */
+  rigDebugOverlay: boolean;
+  setRigDebugOverlay: (enabled: boolean) => void;
+  toggleRigDebugOverlay: () => void;
+  /** Global Hide Helm rule override (hides headgear visually while keeping stats) */
+  hideHeadgear: boolean;
+  setHideHeadgear: (hidden: boolean) => void;
+  toggleHideHeadgear: () => void;
+  /** Saved user bone alignment calibration offsets persisted in localStorage */
+  rigCalibrations: RigCalibrationMap;
+  saveSubjectCalibrations: (
+    subjectId: ModularRigSubjectId,
+    overrides: Record<string, BoneCalibrationOverride>
+  ) => void;
+  resetSubjectCalibration: (subjectId: ModularRigSubjectId) => void;
+  /** Saved per-gender 3/4 Rig Variant overrides (shoulder/waist offsets, z-order, override intensity) */
+  rigVariantOverrides: RigVariantOverrideMap;
+  saveRigVariantOverride: (gender: Gender, patch: RigVariantPatch) => void;
+  resetRigVariantOverride: (gender: Gender) => void;
   pushToast: (toast: Omit<DynamicToastItem, 'id'>) => void;
   dismissToast: (id: string) => void;
   triggerTransition: (options: {
@@ -41,7 +65,9 @@ interface VfxContextValue {
 }
 
 const STORAGE_KEY = 'legenda_shinobi_vfx_quality';
-const VISUAL_MODE_STORAGE_KEY = 'legenda_shinobi_visual_mode_v2';
+const RIG_CALIBRATIONS_STORAGE_KEY = 'legenda_shinobi_rig_calibrations_v1';
+const RIG_VARIANTS_STORAGE_KEY = 'legenda_shinobi_rig_variants_v1';
+const HIDE_HEADGEAR_STORAGE_KEY = 'legenda_shinobi_hide_headgear_v1';
 
 const VfxContext = createContext<VfxContextValue | null>(null);
 
@@ -49,11 +75,6 @@ export const VFX_QUALITY_LABELS: Record<VfxQuality, string> = {
   penuh: 'Penuh',
   ringan: 'Ringan',
   nonaktif: 'Nonaktif',
-};
-
-export const VISUAL_MODE_LABELS: Record<CharacterVisualMode, string> = {
-  pixi_rig: 'PixiJS Anime Rig',
-  anime_hd: 'Splash Art HD',
 };
 
 function useSystemReducedMotion(): boolean {
@@ -88,16 +109,45 @@ export const VfxProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return 'penuh';
   });
 
-  const [characterVisualMode, setCharacterVisualModeState] = useState<CharacterVisualMode>(() => {
+  // Always start hidden on session load so players never see debug rig overlays by default
+  const [rigDebugOverlay, setRigDebugOverlayState] = useState<boolean>(false);
+
+  const [hideHeadgear, setHideHeadgearState] = useState<boolean>(() => {
     try {
-      const saved = localStorage.getItem(VISUAL_MODE_STORAGE_KEY);
-      if (saved === 'pixi_rig' || saved === 'anime_hd') {
-        return saved;
+      return localStorage.getItem(HIDE_HEADGEAR_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const [rigCalibrations, setRigCalibrations] = useState<RigCalibrationMap>(() => {
+    try {
+      const raw = localStorage.getItem(RIG_CALIBRATIONS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return parsed as RigCalibrationMap;
+        }
       }
     } catch {
       // ignore storage errors
     }
-    return 'pixi_rig';
+    return {};
+  });
+
+  const [rigVariantOverrides, setRigVariantOverrides] = useState<RigVariantOverrideMap>(() => {
+    try {
+      const raw = localStorage.getItem(RIG_VARIANTS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          return parsed as RigVariantOverrideMap;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return {};
   });
 
   const [toasts, setToasts] = useState<DynamicToastItem[]>([]);
@@ -146,20 +196,89 @@ export const VfxProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, []);
 
-  const setCharacterVisualMode = useCallback((mode: CharacterVisualMode) => {
-    setCharacterVisualModeState(mode);
+  const setRigDebugOverlay = useCallback((enabled: boolean) => {
+    setRigDebugOverlayState(enabled);
+  }, []);
+
+  const toggleRigDebugOverlay = useCallback(() => {
+    setRigDebugOverlayState((prev) => !prev);
+  }, []);
+
+  const setHideHeadgear = useCallback((hidden: boolean) => {
+    setHideHeadgearState(hidden);
     try {
-      localStorage.setItem(VISUAL_MODE_STORAGE_KEY, mode);
+      localStorage.setItem(HIDE_HEADGEAR_STORAGE_KEY, String(hidden));
     } catch {
       // ignore
     }
   }, []);
 
-  const toggleCharacterVisualMode = useCallback(() => {
-    setCharacterVisualModeState((prev) => {
-      const next: CharacterVisualMode = prev === 'pixi_rig' ? 'anime_hd' : 'pixi_rig';
+  const toggleHideHeadgear = useCallback(() => {
+    setHideHeadgearState((prev) => {
+      const next = !prev;
       try {
-        localStorage.setItem(VISUAL_MODE_STORAGE_KEY, next);
+        localStorage.setItem(HIDE_HEADGEAR_STORAGE_KEY, String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const saveSubjectCalibrations = useCallback(
+    (
+      subjectId: ModularRigSubjectId,
+      overrides: Record<string, BoneCalibrationOverride>
+    ) => {
+      setRigCalibrations((prev) => {
+        const next: RigCalibrationMap = { ...prev };
+        if (Object.keys(overrides).length === 0) {
+          delete next[subjectId];
+        } else {
+          next[subjectId] = overrides;
+        }
+        try {
+          localStorage.setItem(RIG_CALIBRATIONS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const resetSubjectCalibration = useCallback((subjectId: ModularRigSubjectId) => {
+    setRigCalibrations((prev) => {
+      const next: RigCalibrationMap = { ...prev };
+      delete next[subjectId];
+      try {
+        localStorage.setItem(RIG_CALIBRATIONS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const saveRigVariantOverride = useCallback((gender: Gender, patch: RigVariantPatch) => {
+    setRigVariantOverrides((prev) => {
+      const next: RigVariantOverrideMap = { ...prev, [gender]: patch };
+      try {
+        localStorage.setItem(RIG_VARIANTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const resetRigVariantOverride = useCallback((gender: Gender) => {
+    setRigVariantOverrides((prev) => {
+      const next: RigVariantOverrideMap = { ...prev };
+      delete next[gender];
+      try {
+        localStorage.setItem(RIG_VARIANTS_STORAGE_KEY, JSON.stringify(next));
       } catch {
         // ignore
       }
@@ -219,9 +338,18 @@ export const VfxProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       prefersReducedMotion: prefersReduced,
       setQuality,
       cycleQuality,
-      characterVisualMode,
-      setCharacterVisualMode,
-      toggleCharacterVisualMode,
+      rigDebugOverlay,
+      setRigDebugOverlay,
+      toggleRigDebugOverlay,
+      hideHeadgear,
+      setHideHeadgear,
+      toggleHideHeadgear,
+      rigCalibrations,
+      saveSubjectCalibrations,
+      resetSubjectCalibration,
+      rigVariantOverrides,
+      saveRigVariantOverride,
+      resetRigVariantOverride,
       pushToast,
       dismissToast,
       triggerTransition,
@@ -232,9 +360,18 @@ export const VfxProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       prefersReduced,
       setQuality,
       cycleQuality,
-      characterVisualMode,
-      setCharacterVisualMode,
-      toggleCharacterVisualMode,
+      rigDebugOverlay,
+      setRigDebugOverlay,
+      toggleRigDebugOverlay,
+      hideHeadgear,
+      setHideHeadgear,
+      toggleHideHeadgear,
+      rigCalibrations,
+      saveSubjectCalibrations,
+      resetSubjectCalibration,
+      rigVariantOverrides,
+      saveRigVariantOverride,
+      resetRigVariantOverride,
       pushToast,
       dismissToast,
       triggerTransition,
@@ -268,9 +405,18 @@ export function useVfx(): VfxContextValue {
       prefersReducedMotion: false,
       setQuality: () => {},
       cycleQuality: () => {},
-      characterVisualMode: 'pixi_rig',
-      setCharacterVisualMode: () => {},
-      toggleCharacterVisualMode: () => {},
+      rigDebugOverlay: false,
+      setRigDebugOverlay: () => {},
+      toggleRigDebugOverlay: () => {},
+      hideHeadgear: false,
+      setHideHeadgear: () => {},
+      toggleHideHeadgear: () => {},
+      rigCalibrations: {},
+      saveSubjectCalibrations: () => {},
+      resetSubjectCalibration: () => {},
+      rigVariantOverrides: {},
+      saveRigVariantOverride: () => {},
+      resetRigVariantOverride: () => {},
       pushToast: () => {},
       dismissToast: () => {},
       triggerTransition: ({ onMidpoint }) => onMidpoint(),

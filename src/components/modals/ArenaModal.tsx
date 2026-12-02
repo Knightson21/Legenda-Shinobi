@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Swords, Trophy } from 'lucide-react';
 import { ARENA_OPPONENTS, EQUIPMENT_CATALOG } from '../../game/catalog';
+import { SLOT_LABELS } from '../../game/customEquipmentSystem';
 import { soundFx } from '../../game/sound';
 import type { ArenaOpponentDef, BattleConfig, EquipmentDef, NinjaProfile } from '../../game/types';
 import { ModalShell } from '../ui/ModalShell';
@@ -31,7 +32,9 @@ export const ArenaModal: React.FC<ArenaModalProps> = ({
       ? 'Perak'
       : 'Perunggu';
 
-  const arenaGear = EQUIPMENT_CATALOG.filter((e) => e.source === 'arena');
+  const arenaGear = EQUIPMENT_CATALOG.filter(
+    (e) => e.source === 'arena' && (e.slot === 'badan' || e.slot === 'senjata')
+  );
 
   const leaderboard = [
     { name: 'Master Kurokage', tier: 'Kage', points: 540, isPlayer: false },
@@ -191,7 +194,7 @@ export const ArenaModal: React.FC<ArenaModalProps> = ({
               Papan Peringkat Lokal
             </h3>
             <p className="mt-0.5 text-xs text-[#475569]">
-              Kemenangan: <strong className="font-mono-num">{profile.arenaWins}</strong> · Capai 500 Poin sebagai Jounin untuk gelar Kage.
+              Kemenangan: <strong className="font-mono-num">{profile.arenaWins}</strong> · Capai 500 Poin untuk menjuarai Divisi Kage Arena.
             </p>
             <div className="mt-3 space-y-2">
               {leaderboard.map((row, idx) => (
@@ -227,7 +230,7 @@ export const ArenaModal: React.FC<ArenaModalProps> = ({
               >
                 <div>
                   <div className="flex justify-between text-xs text-[#475569]">
-                    <span className="capitalize font-bold">{eq.slot} Eksklusif Arena</span>
+                    <span className="font-bold">{SLOT_LABELS[eq.slot]} Eksklusif Arena</span>
                     <span className="font-mono-num font-bold text-[#B45309]">
                       {eq.priceTrophies} Trofi + {eq.priceGold.toLocaleString('id-ID')} Gold
                     </span>

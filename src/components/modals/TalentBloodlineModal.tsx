@@ -105,7 +105,7 @@ export const TalentBloodlineModal: React.FC<TalentBloodlineModalProps> = ({
 
       {!unlockedShrine && (
         <div className="mb-5 rounded-xl border border-[#D97706] bg-[#FEF9E7] p-4 text-sm font-semibold text-[#854D0E]">
-          Kuil ini terbuka setelah kamu lulus <strong>Ujian Chunin</strong> (Level 10 di Ruang Ujian).
+          Kuil ini terbuka setelah kamu lulus <strong>Ujian Chunin</strong> (Level 20 &amp; menyelesaikan Kisah Bab 1–3 di Balai Kisah Kage).
           Kamu tetap bisa melihat daftar Garis Darah &amp; Bakat yang akan terbuka di bawah ini.
         </div>
       )}

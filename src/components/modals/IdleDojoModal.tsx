@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpCircle, Clock, Sparkles } from 'lucide-react';
 import {
-  EQUIPMENT_BY_ID,
   IDLE_ZONE_CATALOG,
   MATERIAL_BY_ID,
   PET_BY_ID,
@@ -12,8 +11,9 @@ import {
   formatDurationId,
   getDojoUpgradeCost,
   hasRequiredRank,
-  resolvePlayerOutfitColors,
+  resolvePlayerEquipmentVisuals,
 } from '../../game/engine';
+import { incrementDailyProgress } from '../../game/dailySystem';
 import { soundFx } from '../../game/sound';
 import type { NinjaProfile } from '../../game/types';
 import { PetSprite } from '../sprites/CreatureSprite';
@@ -49,11 +49,9 @@ export const IdleDojoModal: React.FC<IdleDojoModalProps> = ({
   const preview = calculateIdlePreview(profile, nowMs);
   const dojoLv = profile.idleState.dojoLevel;
   const upgradeCost = getDojoUpgradeCost(dojoLv);
-  const canUpgrade = dojoLv < 10 && profile.gold >= upgradeCost;
+  const canUpgrade = profile.gold >= upgradeCost;
 
-  const weapon = EQUIPMENT_BY_ID[profile.equipped.senjata];
-  const outfitColors = resolvePlayerOutfitColors(profile);
-  const back = EQUIPMENT_BY_ID[profile.equipped.punggung];
+  const gearVisuals = resolvePlayerEquipmentVisuals(profile);
   const activeOwnedPet = profile.ownedPets.find((p) => p.speciesId === profile.activePetSpeciesId);
   const activePetSpecies = activeOwnedPet ? PET_BY_ID[activeOwnedPet.speciesId] : null;
 
@@ -73,10 +71,11 @@ export const IdleDojoModal: React.FC<IdleDojoModalProps> = ({
       petXp: latest.pendingPetXp,
       gold: latest.pendingGold,
       tp: latest.pendingTp,
+      skipReincarnationBonus: true,
       materials: latest.pendingMaterial ? [latest.pendingMaterial] : [],
     });
 
-    const nextProfile: NinjaProfile = {
+    let nextProfile: NinjaProfile = {
       ...updated,
       idleState: {
         ...updated.idleState,
@@ -84,6 +83,9 @@ export const IdleDojoModal: React.FC<IdleDojoModalProps> = ({
         lastClaimAt: Date.now(),
       },
     };
+    if (hasAnything) {
+      nextProfile = incrementDailyProgress(nextProfile, 'idleClaims', 1);
+    }
 
     onUpdateProfile(nextProfile);
     setNowMs(Date.now());
@@ -175,7 +177,7 @@ export const IdleDojoModal: React.FC<IdleDojoModalProps> = ({
         {/* Live Animated Training Preview */}
         <div className="flex flex-col justify-between rounded-xl border-2 border-[#1E293B] bg-[#141D2F] p-5 text-[#F4F7FB] lg:col-span-5">
           <div className="flex items-center justify-between text-xs text-[#94A3B8]">
-            <span>Dojo Level {dojoLv}/10</span>
+            <span>Dojo Level {dojoLv} (Tanpa Batas ∞)</span>
             <span className="font-mono-num font-bold text-[#86EFAC]">
               Kecepatan {Math.round(preview.speedMultiplier * 100)}%
             </span>
@@ -184,12 +186,32 @@ export const IdleDojoModal: React.FC<IdleDojoModalProps> = ({
           <div className="relative my-4 flex items-end justify-center gap-3 overflow-hidden rounded-lg border border-[#334155] bg-[#0B1120]/80 py-4">
             <ParticleBurst burstKey={claimBurstKey} theme="emas" count={14} radius={74} />
             <ShinobiSprite
-              appearance={profile.appearance}
+              appearance={gearVisuals.appearance}
               element={profile.primaryElement}
-              outfitPrimary={outfitColors.primary}
-              outfitAccent={outfitColors.accent}
-              weaponStyle={weapon?.visualWeapon}
-              backStyle={back?.visualBack}
+              outfitPrimary={gearVisuals.outfitPrimary}
+              outfitAccent={gearVisuals.outfitAccent}
+              outfitAuraColor={gearVisuals.outfitAuraColor}
+              headgearPrimaryColor={gearVisuals.headgearPrimaryColor}
+              headgearAccentColor={gearVisuals.headgearAccentColor}
+              headgearAuraColor={gearVisuals.headgearAuraColor}
+              headgearTier={gearVisuals.headgearTier}
+              bodyTier={gearVisuals.bodyTier}
+              vambraceStyle={gearVisuals.vambraceStyle}
+              vambracePrimaryColor={gearVisuals.vambracePrimaryColor}
+              vambraceAccentColor={gearVisuals.vambraceAccentColor}
+              vambraceAuraColor={gearVisuals.vambraceAuraColor}
+              vambraceTier={gearVisuals.vambraceTier}
+              greavesStyle={gearVisuals.greavesStyle}
+              greavesPrimaryColor={gearVisuals.greavesPrimaryColor}
+              greavesAccentColor={gearVisuals.greavesAccentColor}
+              greavesAuraColor={gearVisuals.greavesAuraColor}
+              greavesTier={gearVisuals.greavesTier}
+              weaponStyle={gearVisuals.weaponStyle}
+              weaponPrimaryColor={gearVisuals.weaponPrimaryColor}
+              weaponAccentColor={gearVisuals.weaponAccentColor}
+              weaponAuraColor={gearVisuals.weaponAuraColor}
+              weaponTier={gearVisuals.weaponTier}
+              reincarnationCount={profile.reincarnation?.count ?? 0}
               animState={trainingSwing ? 'attack' : 'idle'}
               size={136}
             />
@@ -199,8 +221,9 @@ export const IdleDojoModal: React.FC<IdleDojoModalProps> = ({
                 primaryColor={activePetSpecies.primaryColor}
                 accentColor={activePetSpecies.accentColor}
                 evolved={activeOwnedPet.evolved}
+                enhanceLevel={activeOwnedPet.enhanceLevel ?? 0}
                 animState={trainingSwing ? 'idle' : 'cast'}
-                size={76}
+                size={80}
               />
             )}
             {/* Wooden Training Dummy */}
@@ -227,6 +250,14 @@ export const IdleDojoModal: React.FC<IdleDojoModalProps> = ({
               <span>Bonus Rekan NPC ({profile.hiredNpcIds.length} direkrut)</span>
               <span className="font-mono-num font-bold text-white">+{preview.npcBonusPct}%</span>
             </div>
+            {preview.reincarnationBonusPct > 0 && (
+              <div className="flex justify-between text-[#E9D5FF]">
+                <span>Bonus Pohon Prestige</span>
+                <span className="font-mono-num font-bold text-[#FDE047]">
+                  +{preview.reincarnationBonusPct}%
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -324,9 +355,7 @@ export const IdleDojoModal: React.FC<IdleDojoModalProps> = ({
               className="text-[#FDE047]"
             >
               <ArrowUpCircle className="h-4 w-4" />
-              {dojoLv >= 10
-                ? 'Dojo Maks (Lv.10)'
-                : `Tingkatkan Dojo (${upgradeCost.toLocaleString('id-ID')} Gold)`}
+              Tingkatkan Dojo Lv.{dojoLv + 1} ({upgradeCost.toLocaleString('id-ID')} Gold)
             </SakugaButton>
           </div>
         </div>

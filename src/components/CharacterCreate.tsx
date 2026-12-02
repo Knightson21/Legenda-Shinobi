@@ -3,9 +3,9 @@ import { ArrowLeft } from 'lucide-react';
 import { ELEMENT_INFO } from '../game/catalog';
 import {
   DEFAULT_APPEARANCE,
-  FACE_STYLE_CATALOG,
-  HAIRSTYLE_CATALOG,
   getElementDefaultAccent,
+  getFaceStyleOption,
+  getHairStyleOption,
   normalizeAppearance,
 } from '../game/customization';
 import { soundFx } from '../game/sound';
@@ -30,7 +30,7 @@ export const CharacterCreate: React.FC<CharacterCreateProps> = ({
   onCancel,
   onConfirm,
 }) => {
-  const { pushToast, characterVisualMode, setCharacterVisualMode } = useVfx();
+  const { pushToast } = useVfx();
   const [name, setName] = useState('');
   const [element, setElement] = useState<ElementType>('angin');
   const [elementBurstKey, setElementBurstKey] = useState(0);
@@ -40,7 +40,7 @@ export const CharacterCreate: React.FC<CharacterCreateProps> = ({
   }));
   const [error, setError] = useState<string | null>(null);
   const [errorShakeKey, setErrorShakeKey] = useState(0);
-  const [previewPose, setPreviewPose] = useState<RigAnimState>('idle');
+  const [previewPose, setPreviewPose] = useState<RigAnimState>('stand');
   const [poseReplayKey, setPoseReplayKey] = useState(0);
   const [stageView, setStageView] = useState<'rig' | 'bust'>('rig');
 
@@ -113,24 +113,24 @@ export const CharacterCreate: React.FC<CharacterCreateProps> = ({
           </SakugaButton>
         </div>
 
-        {/* 2-Column Blueprint Layout */}
+        {/* 2-Column Classic Ninja Saga Parchment Layout */}
         <form
           onSubmit={handleSubmit}
-          className="grid grid-cols-1 items-stretch gap-6 bg-[#F4F7FB] p-6 lg:grid-cols-12"
+          className="grid grid-cols-1 items-stretch gap-6 bg-[#EBD5AE] p-6 lg:grid-cols-12"
         >
-          {/* Left 3/4 Athletic Shinobi Preview Stage */}
+          {/* Left 6.2-Head Classic Ninja Saga Preview Stage */}
           <div className="flex flex-col justify-between lg:col-span-4">
             <EnergyEffect theme={element} intensity="sedang">
-              <div className="blueprint-grid-bg relative flex min-h-[440px] flex-col items-center justify-between overflow-hidden rounded-xl border-2 border-[#1E1614] px-4 py-5">
-                {/* 5-Head Proportion Ruler Lines */}
+              <div className="relative flex min-h-[440px] flex-col items-center justify-between overflow-hidden rounded-xl border-2 border-[#5D3C20] bg-gradient-to-b from-[#D7B789] via-[#CCA673] to-[#BC925C] px-4 py-5 shadow-[inset_0_3px_10px_rgba(45,24,10,0.24)]">
+                {/* 6.2-Head Ninja Saga Proportion Ruler Lines */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-6 left-3 flex flex-col justify-between border-l border-[#94A3B8]/60 pl-2 text-[10px] font-mono-num text-[#64748B]"
+                  className="pointer-events-none absolute inset-y-6 left-3 flex flex-col justify-between border-l border-[#6B4426]/45 pl-2 text-[10px] font-mono-num text-[#5A3A1E]"
                 >
-                  <span>5 Kepala</span>
-                  <span>3/4 Samping</span>
-                  <span>Proporsi</span>
-                  <span>Atletis</span>
+                  <span>6.2 Kepala</span>
+                  <span>Kuda-Kuda</span>
+                  <span>Ninja Saga</span>
+                  <span>Ramping</span>
                   <span>0 cm</span>
                 </div>
 
@@ -143,33 +143,8 @@ export const CharacterCreate: React.FC<CharacterCreateProps> = ({
                 {/* PixiJS v8 WebGL Live Elemental Aura */}
                 <PixiCharacterAuraCanvas element={element} intensity="sedang" className="z-[2]" />
 
-                {/* Stage Mode Switchers (PixiJS Rig vs Splash HD + Full-Body vs Bust-Up) */}
-                <div className="relative z-10 flex w-full flex-wrap items-center justify-between gap-1.5">
-                  <div className="flex rounded-lg border border-[#CBD5E1] bg-white/90 p-0.5">
-                    {(
-                      [
-                        { id: 'pixi_rig', label: 'Rig 3/4' },
-                        { id: 'anime_hd', label: 'Splash HD' },
-                      ] as const
-                    ).map((mode) => (
-                      <button
-                        key={mode.id}
-                        type="button"
-                        onClick={() => {
-                          soundFx.playClick();
-                          setCharacterVisualMode(mode.id);
-                        }}
-                        className={`rounded-md px-2 py-1 text-[10px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                          characterVisualMode === mode.id
-                            ? 'bg-[#DC2626] text-white'
-                            : 'text-[#475569] hover:text-[#0F172A]'
-                        }`}
-                      >
-                        {mode.label}
-                      </button>
-                    ))}
-                  </div>
-
+                {/* Stage View Switcher (Full-Body vs Bust-Up 3/4 Vector Rig) */}
+                <div className="relative z-10 flex w-full flex-wrap items-center justify-end gap-1.5">
                   <div className="flex rounded-lg border border-[#CBD5E1] bg-white/90 p-0.5">
                     {(
                       [
@@ -212,22 +187,24 @@ export const CharacterCreate: React.FC<CharacterCreateProps> = ({
                         size={268}
                       />
 
-                      {/* Close-Up Wajah 3/4 Inset Frame */}
-                      <div className="absolute right-0 bottom-1 flex flex-col items-center rounded-xl border-2 border-[#1E1614] bg-[#FAF3E4]/95 p-1.5 shadow-md">
-                        <span className="text-[9px] font-extrabold uppercase tracking-wide text-[#5C473B]">
-                          Wajah 3/4
+                      {/* Close-Up Circular Bust-Up Medallion (Classic Ninja Saga HUD Style) */}
+                      <div className="absolute right-0 bottom-1 flex flex-col items-center">
+                        <div className="relative flex h-[78px] w-[78px] items-center justify-center overflow-hidden rounded-full border-2 border-[#1A120B] bg-gradient-to-b from-[#5E3A1F] to-[#2A170B] shadow-md ring-2 ring-[#C99C59]">
+                          <ShinobiSprite
+                            appearance={normApp}
+                            element={element}
+                            portraitOnly
+                            staticPreview
+                            size={80}
+                          />
+                        </div>
+                        <span className="mt-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#3F2411]">
+                          Bust-Up
                         </span>
-                        <ShinobiSprite
-                          appearance={normApp}
-                          element={element}
-                          portraitOnly
-                          staticPreview
-                          size={76}
-                        />
                       </div>
                     </>
                   ) : (
-                    <div className="overflow-hidden rounded-xl border-2 border-[#1E1614] shadow-lg">
+                    <div className="overflow-hidden rounded-xl border-2 border-[#5D3C20] shadow-lg ring-2 ring-[#C99C59]/70">
                       <ShinobiBustPortrait
                         appearance={normApp}
                         element={element}
@@ -240,14 +217,18 @@ export const CharacterCreate: React.FC<CharacterCreateProps> = ({
                   )}
                 </div>
 
-                {/* Live Pose Preview Bar (Idle / Attack / Cast / Win — Ninja Run is battle-only) */}
+                {/* Live Pose Preview Bar (Stand / Kuda-Kuda / Walk / Ninja Sprint / Attack / Kick / Backhop / Win) */}
                 {stageView === 'rig' && (
-                  <div className="relative z-10 mt-1 flex w-full items-center justify-center gap-1.5">
+                  <div className="relative z-10 mt-1 flex w-full flex-wrap items-center justify-center gap-1.5">
                     {(
                       [
-                        { id: 'idle', label: 'Siaga' },
+                        { id: 'stand', label: 'Tegak' },
+                        { id: 'idle', label: 'Kuda-Kuda' },
+                        { id: 'walk', label: 'Jalan' },
+                        { id: 'run', label: 'Lari Ninja' },
                         { id: 'attack', label: 'Serang' },
-                        { id: 'cast', label: 'Jurus' },
+                        { id: 'spin_kick', label: 'Tendang' },
+                        { id: 'backhop', label: 'Mundur' },
                         { id: 'win', label: 'Menang' },
                       ] as const
                     ).map((pose) => {
@@ -257,13 +238,14 @@ export const CharacterCreate: React.FC<CharacterCreateProps> = ({
                           key={pose.id}
                           type="button"
                           onClick={() => {
-                            if (pose.id === 'attack') soundFx.playSlash();
-                            else if (pose.id === 'cast') soundFx.playJutsu(element);
+                            if (pose.id === 'attack' || pose.id === 'spin_kick') soundFx.playSlash();
+                            else if (pose.id === 'run') soundFx.playSprintDash();
+                            else if (pose.id === 'backhop') soundFx.playBackhop();
                             else soundFx.playClick();
                             setPreviewPose(pose.id);
                             setPoseReplayKey((k) => k + 1);
                           }}
-                          className={`rounded-md border px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                          className={`rounded-md border px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                             active
                               ? 'border-[#DC2626] bg-[#DC2626] text-white'
                               : 'border-[#CBD5E1] bg-white/90 text-[#1E293B] hover:border-[#64748B] hover:bg-white'
@@ -283,17 +265,17 @@ export const CharacterCreate: React.FC<CharacterCreateProps> = ({
                       {name.trim() || 'Shinobi Baru'}
                     </span>
                     <span className="text-xs font-bold text-[#FDE047] whitespace-nowrap">
-                      Genin · {activeEl.name}
+                      {normApp.gender === 'wanita' ? 'Kunoichi' : 'Shinobi'} · {activeEl.name}
                     </span>
                   </div>
                   <div className="mt-0.5 text-[11px] font-semibold text-[#D6C3AC]">
                     Wajah:{' '}
                     <span className="text-white">
-                      {FACE_STYLE_CATALOG[normApp.faceStyle]?.name}
+                      {getFaceStyleOption(normApp.gender, normApp.faceStyle).name}
                     </span>{' '}
                     · Rambut:{' '}
                     <span className="text-white">
-                      {HAIRSTYLE_CATALOG[normApp.hairStyle]?.name}
+                      {getHairStyleOption(normApp.gender, normApp.hairStyle).name}
                     </span>
                   </div>
                   <p className="mt-0.5 text-[11px] text-[#CBD5E1]">{activeEl.statHint}</p>
@@ -401,7 +383,7 @@ export const CharacterCreate: React.FC<CharacterCreateProps> = ({
 
             <div className="pt-1">
               <ImpactButton type="submit" theme={element} size="lg" className="w-full">
-                Mulai Petualangan di Desa Daun Merah
+                Mulai Petualangan di Desa Pemburu
               </ImpactButton>
             </div>
           </div>

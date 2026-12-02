@@ -70,6 +70,14 @@ export const PIXI_ELEMENT_PALETTES: Record<
     hexPrimary: '#F59E0B',
     hexGlow: '#FEF08A',
   },
+  genjutsu: {
+    primary: 0x9333ea,
+    secondary: 0xdc2626,
+    glow: 0xe879f9,
+    core: 0xfdf4ff,
+    hexPrimary: '#9333EA',
+    hexGlow: '#E879F9',
+  },
   heal: {
     primary: 0x22c55e,
     secondary: 0x10b981,

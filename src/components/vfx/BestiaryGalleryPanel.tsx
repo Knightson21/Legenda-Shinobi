@@ -42,6 +42,7 @@ const SKILL_CAT_FILTERS: ('semua' | JutsuCategory)[] = [
   'angin',
   'tanah',
   'taijutsu',
+  'genjutsu',
   'bloodline',
 ];
 
@@ -50,10 +51,11 @@ const MOTION_LABELS: Record<SkillVfxMotionStyle, string> = {
   projectile: 'Proyektil Meluncur',
   pillar: 'Pilar Elemen',
   aura: 'Aura & Perisai',
-  transform: 'Transformasi / Ilusi',
+  transform: 'Ilusi Genjutsu',
 };
 
 function getCategoryAccent(cat: JutsuCategory): string {
+  if (cat === 'genjutsu') return '#9333EA';
   if (cat === 'taijutsu') return '#E11D48';
   if (cat === 'bloodline') return '#7E22CE';
   return ELEMENT_INFO[cat].color;

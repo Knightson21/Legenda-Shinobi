@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Swords } from 'lucide-react';
 import { ELEMENT_INFO, MATERIAL_BY_ID, MISSION_CATALOG } from '../../game/catalog';
 import { hasRequiredRank } from '../../game/engine';
+import { computePlayerLuck, previewMissionDropChance } from '../../game/lootSystem';
 import { soundFx } from '../../game/sound';
 import type { BattleConfig, MissionDef, NinjaProfile } from '../../game/types';
 import { EnemySheetSprite } from '../sprites/EnemySheetSprite';
@@ -25,6 +26,7 @@ export const MissionModal: React.FC<MissionModalProps> = ({
   const [autoRepeat, setAutoRepeat] = useState(false);
 
   const filtered = MISSION_CATALOG.filter((m) => m.rank === selectedRank);
+  const luckSnapshot = computePlayerLuck(profile);
 
   const launchMission = (mission: MissionDef) => {
     soundFx.playClick();
@@ -51,20 +53,25 @@ export const MissionModal: React.FC<MissionModalProps> = ({
 
   return (
     <ModalShell
-      title="Balai Misi Desa Daun Merah"
+      title="Balai Misi Desa Pemburu"
       subtitle="Selesaikan misi bertingkat dari Rank D hingga S untuk meraih XP, Gold, dan Poin Bakat."
       onClose={onClose}
       rightSlot={
-        <AnimatedToggle
-          checked={autoRepeat}
-          onChange={(next) => {
-            soundFx.playClick();
-            setAutoRepeat(next);
-          }}
-          label="Auto-Repeat"
-          activeColor="#15803D"
-          className="bg-[#1E293B] text-[#F4F7FB]"
-        />
+        <div className="flex items-center gap-3">
+          <span className="font-mono-num text-xs font-bold text-[#FDE047] whitespace-nowrap">
+            Luck {luckSnapshot.totalLuck} · {luckSnapshot.tierLabel}
+          </span>
+          <AnimatedToggle
+            checked={autoRepeat}
+            onChange={(next) => {
+              soundFx.playClick();
+              setAutoRepeat(next);
+            }}
+            label="Auto-Repeat"
+            activeColor="#15803D"
+            className="bg-[#1E293B] text-[#F4F7FB]"
+          />
+        </div>
       }
     >
       {/* Rank Filter Tabs */}
@@ -160,11 +167,14 @@ export const MissionModal: React.FC<MissionModalProps> = ({
                   <span className="text-[#15803D]">+{m.rewardXp} XP</span>
                   <span className="text-[#B45309]">+{m.rewardGold} Gold</span>
                   <span className="text-[#2563EB]">+{m.rewardTp} TP</span>
-                  {dropMat && (
-                    <span className="text-[#9A3412]">
-                      Peluang Drop: {dropMat.name} ({Math.round((m.dropChance ?? 0) * 100)}%)
-                    </span>
-                  )}
+                  {dropMat && (() => {
+                    const mLoot = previewMissionDropChance(profile, m);
+                    return (
+                      <span className="text-[#9A3412]">
+                        Drop Dinamis: {dropMat.name} ({mLoot.effectiveTriggerPct}% · Langka+ {mLoot.rarePlusPct}%)
+                      </span>
+                    );
+                  })()}
                 </div>
                 </div>
               </div>

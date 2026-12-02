@@ -1,8 +1,18 @@
-// Offline Web Audio API Sound Effects Synthesizer (zero external audio files)
+// Hybrid Ninja Saga Authentic MP3 + Offline Web Audio API Sound Engine
+import {
+  CRIT_SOUND_POOL,
+  ELEMENT_SOUND_POOLS,
+  NINJA_SAGA_SKILL_MP3,
+  SKILL_ID_SOUND_MAP,
+  SLASH_SOUND_POOL,
+  type NinjaSagaSfxKey,
+} from './ninjaSagaSkillSounds';
 
 class ShinobiSoundEngine {
   private ctx: AudioContext | null = null;
   private muted: boolean = false;
+  private audioCache = new Map<string, HTMLAudioElement[]>();
+  private poolIdx = new Map<string, number>();
 
   constructor() {
     try {
@@ -31,7 +41,9 @@ class ShinobiSoundEngine {
     if (this.muted) return null;
     if (typeof window === 'undefined') return null;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
       }
@@ -40,6 +52,63 @@ class ShinobiSoundEngine {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  /**
+   * Plays an authentic uploaded Ninja Saga MP3 skill sound clip using a lightweight
+   * overlapping HTMLAudioElement pool so fast multi-hit combos never clip or stutter.
+   */
+  public playSkillClip(key: NinjaSagaSfxKey, volume = 0.65, delayMs = 0, playbackRate = 1) {
+    if (this.muted || typeof window === 'undefined' || typeof Audio === 'undefined') return;
+    const url = NINJA_SAGA_SKILL_MP3[key];
+    if (!url) return;
+
+    const trigger = () => {
+      if (this.muted) return;
+      let pool = this.audioCache.get(url);
+      if (!pool) {
+        pool = [];
+        this.audioCache.set(url, pool);
+      }
+
+      // Reuse an idle audio node or spawn up to 4 concurrent voices per clip
+      let el = pool.find((a) => a.paused || a.ended);
+      if (!el) {
+        if (pool.length < 4) {
+          el = new Audio(url);
+          el.preload = 'auto';
+          pool.push(el);
+        } else {
+          el = pool[0];
+        }
+      }
+
+      try {
+        el.currentTime = 0;
+        el.volume = Math.max(0, Math.min(1, volume));
+        el.playbackRate = Math.max(0.65, Math.min(1.5, playbackRate));
+        const p = el.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            // Silently ignore autoplay block before first gesture
+          });
+        }
+      } catch {
+        // ignore audio errors
+      }
+    };
+
+    if (delayMs > 0) {
+      window.setTimeout(trigger, delayMs);
+    } else {
+      trigger();
+    }
+  }
+
+  private nextFromPool(poolKey: string, items: NinjaSagaSfxKey[]): NinjaSagaSfxKey {
+    const idx = this.poolIdx.get(poolKey) ?? 0;
+    this.poolIdx.set(poolKey, (idx + 1) % items.length);
+    return items[idx % items.length];
   }
 
   private playTone(
@@ -71,81 +140,94 @@ class ShinobiSoundEngine {
   }
 
   public playClick() {
-    this.playTone(540, 380, 0.06, 'triangle', 0.07);
+    this.playTone(540, 380, 0.055, 'triangle', 0.065);
   }
 
   public playSlash() {
-    this.playTone(680, 140, 0.14, 'sawtooth', 0.11);
-    this.playTone(320, 90, 0.12, 'triangle', 0.09, 0.03);
+    const key = this.nextFromPool('slash', SLASH_SOUND_POOL);
+    this.playSkillClip(key, 0.62);
   }
 
-  public playJutsu(element: string) {
-    switch (element) {
-      case 'api':
-        this.playTone(220, 85, 0.34, 'sawtooth', 0.13);
-        this.playTone(460, 160, 0.24, 'square', 0.07, 0.05);
-        break;
-      case 'petir':
-        this.playTone(1100, 260, 0.18, 'sawtooth', 0.11);
-        this.playTone(900, 140, 0.16, 'square', 0.09, 0.08);
-        break;
-      case 'air':
-        this.playTone(320, 560, 0.22, 'sine', 0.11);
-        this.playTone(560, 220, 0.24, 'triangle', 0.09, 0.1);
-        break;
-      case 'angin':
-        this.playTone(740, 320, 0.26, 'sine', 0.1);
-        this.playTone(980, 440, 0.18, 'triangle', 0.07, 0.06);
-        break;
-      case 'tanah':
-        this.playTone(140, 55, 0.32, 'sawtooth', 0.15);
-        this.playTone(190, 70, 0.24, 'square', 0.09, 0.04);
-        break;
-      default:
-        this.playTone(480, 240, 0.22, 'triangle', 0.11);
-        this.playTone(640, 320, 0.18, 'sine', 0.08, 0.06);
-        break;
+  /**
+   * Plays the authentic Ninja Saga MP3 skill sequence for a jutsu.
+   * When `skillId` is supplied, uses its exact multi-stage signature recipe;
+   * otherwise cycles cleanly through the element/category MP3 pool.
+   */
+  public playJutsu(element: string, skillId?: string) {
+    if (skillId && SKILL_ID_SOUND_MAP[skillId]) {
+      for (const step of SKILL_ID_SOUND_MAP[skillId]) {
+        this.playSkillClip(
+          step.key,
+          step.volume ?? 0.68,
+          step.delayMs ?? 0,
+          step.playbackRate ?? 1
+        );
+      }
+      return;
     }
+
+    const pool = ELEMENT_SOUND_POOLS[element] ?? ELEMENT_SOUND_POOLS.taijutsu;
+    const key = this.nextFromPool(`el_${element}`, pool);
+    this.playSkillClip(key, 0.68);
+  }
+
+  public playSprintDash() {
+    this.playSkillClip('windGale', 0.34, 0, 1.24);
+  }
+
+  public playBackhop() {
+    this.playSkillClip('windGale', 0.28, 0, 1.32);
+  }
+
+  public playStun() {
+    this.playSkillClip('sealSnap', 0.64);
+    this.playSkillClip('shrineBell', 0.48, 80);
   }
 
   public playCrit() {
-    this.playTone(880, 220, 0.18, 'sawtooth', 0.14);
-    this.playTone(1240, 480, 0.2, 'square', 0.1, 0.05);
+    const key = this.nextFromPool('crit', CRIT_SOUND_POOL);
+    this.playSkillClip(key, 0.74);
   }
 
   public playHeal() {
-    this.playTone(440, 660, 0.18, 'sine', 0.1);
-    this.playTone(660, 880, 0.22, 'sine', 0.1, 0.1);
+    this.playSkillClip('shrineBell', 0.56);
+    this.playSkillClip('auraSurge', 0.52, 90);
   }
 
   public playDodge() {
-    this.playTone(620, 920, 0.12, 'sine', 0.07);
+    this.playSkillClip('windGale', 0.45);
   }
 
   public playCoin() {
-    this.playTone(987, 1318, 0.12, 'triangle', 0.09);
-    this.playTone(1318, 1568, 0.16, 'triangle', 0.08, 0.08);
+    this.playTone(987, 1318, 0.11, 'triangle', 0.09);
+    this.playTone(1318, 1568, 0.15, 'triangle', 0.08, 0.08);
   }
 
   public playVictory() {
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, idx) => {
-      this.playTone(n, n * 1.01, 0.24, 'triangle', 0.1, idx * 0.11);
-    });
+    this.playSkillClip('fanfare', 0.72);
   }
 
   public playDefeat() {
+    this.playSkillClip('subBassBoom', 0.55);
     const notes = [392, 349.23, 311.13, 261.63];
     notes.forEach((n, idx) => {
-      this.playTone(n, n * 0.96, 0.26, 'sawtooth', 0.08, idx * 0.14);
+      this.playTone(n, n * 0.96, 0.24, 'sawtooth', 0.07, idx * 0.14);
     });
   }
 
   public playLevelUp() {
-    const notes = [440, 554.37, 659.25, 880, 1108.73];
-    notes.forEach((n, idx) => {
-      this.playTone(n, n, 0.22, 'triangle', 0.11, idx * 0.08);
-    });
+    this.playSkillClip('fanfare', 0.66);
+  }
+
+  /** Menacing beast/chakra roar when a boss monster telegraphs a heavy organ attack */
+  public playTelegraphCharge() {
+    this.playSkillClip('beastRoar', 0.68);
+  }
+
+  /** Sharp steel clash + explosive shockwave when breaking a charging organ interrupts a telegraph */
+  public playTelegraphInterrupt() {
+    this.playSkillClip('swordClang', 0.72);
+    this.playSkillClip('groundSlam', 0.68, 90);
   }
 }
 
